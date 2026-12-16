@@ -6,7 +6,7 @@ A rich, fast, offline-capable Ludo board game for one to four players — built 
 
 ## Highlights
 
-- **Expensive-looking board** rendered once as SVG: lacquered wood frame with gold double bevel, midnight felt with a diagonal glass sheen, jewel-tone track tiles, gold star medallions on the eight safe cells, four glossy home wedges around a crowned crest, and engraved yard medallions with hand-drawn vector portraits.
+- **Expensive-looking board** rendered once as SVG: lacquered wood frame with gold double bevel, midnight felt with a diagonal glass sheen, jewel-tone track tiles, gold star medallions reserved for the eight safe ring cells, colour-matched chevron home-gate medallions on the final cell of each home column, four glossy home wedges around a crowned crest, and engraved yard medallions with hand-drawn vector portraits.
 - **Four distinct champions**: Ember Knight (Red), Jade Ranger (Green), Solar Djinn (Yellow) and Frost Queen (Blue). The same vector portrait is reused in the yard medallion, the HUD, the setup screen and the victory screen.
 - **Tactile pieces**: glossy pawns with gold collars, idle bob, pulsing move halos, arc hops with landing squash, capture bursts and a home-arrival pop.
 - **Chunky die**: beveled face, recessed pips with specular highlights, shake while rolling, then a bounce, glow burst and shockwave ring on settle.

@@ -194,7 +194,7 @@ kbd {
   display: grid; grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "hud" "board" "side";
   gap: clamp(8px, 1.5vmin, 16px);
-  align-items: start; align-content: start;
+  align-items: start; align-content: center;
 }
 
 /* --------------------------------------------------------------------------
@@ -739,6 +739,11 @@ kbd {
    -------------------------------------------------------------------------- */
 
 @media (max-width: 639px) {
+  /* Fill the viewport: the board takes whatever height is left after the
+     topbar, HUD strip, turn panel and log, and the column is centred in the
+     remaining stage so there is never a dead band at the bottom. */
+  .board-wrap { width: min(100%, 92vw, max(220px, calc(100dvh - 334px - var(--safe-top) - var(--safe-bottom)))); }
+  .stage { align-content: center; }
   .brand-name { display: none; }
   .brand-mark { width: 32px; height: 32px; }
   .topbar-actions { margin-left: auto; gap: 5px; }
@@ -762,10 +767,10 @@ kbd {
   .pcard-avatar { width: 36px; height: 36px; }
   .pcard { padding: 7px 3px 6px; }
   .pips { gap: 4px; }
-  .turn-panel { gap: 9px; padding: 10px 11px 11px; }
-  .turn-controls { gap: 8px; }
+  .turn-panel { gap: 7px; padding: 10px 10px 11px; }
+  .turn-controls { gap: 7px; }
   .die { width: 50px; }
-  .btn-roll { min-width: 96px; padding: 0 15px; }
+  .btn-roll { min-width: 88px; padding: 0 12px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -806,7 +811,7 @@ kbd {
     grid-template-rows: auto 1fr;
     grid-template-areas: "board hud" "board side";
     column-gap: clamp(16px, 2vw, 28px); row-gap: 12px;
-    justify-content: center; align-items: start;
+    justify-content: center; align-items: start; align-content: start;
   }
   .board-wrap { width: min(92vmin, 760px, calc(100vw - 440px)); }
   .hud { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-content: start; }

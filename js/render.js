@@ -339,8 +339,9 @@ function ringCellMarkup(i) {
     s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.56)}" r=".06" fill="#fff" opacity=".3"/>`;
   }
   if (isSafe) {
+    // Gold star medallion: reserved strictly for the eight safe ring cells.
     s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".3" fill="#2a1606" opacity=".28"/>`;
-    s += `<path d="${starPath(col + 0.5, row + 0.5, isStart ? 0.29 : 0.26, isStart ? 0.125 : 0.11)}" fill="url(#goldRad)" stroke="#7a4b12" stroke-width=".028" stroke-linejoin="round" filter="url(#fGlow)"/>`;
+    s += `<path class="safe-star" data-ring="${i}" d="${starPath(col + 0.5, row + 0.5, isStart ? 0.29 : 0.26, isStart ? 0.125 : 0.11)}" fill="url(#goldRad)" stroke="#7a4b12" stroke-width=".028" stroke-linejoin="round" filter="url(#fGlow)"/>`;
     s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".055" fill="#fffbe6" opacity=".95"/>`;
     s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".16" fill="none" stroke="#fff3c8" stroke-width=".025" opacity=".55"/>`;
   }
@@ -350,6 +351,14 @@ function ringCellMarkup(i) {
 
 function homeColumnMarkup(color) {
   const meta = PLAYER_META[color];
+  // The final home cell carries a "home gate" emblem: a colour-matched medallion
+  // with a gold chevron pointing at the centre crest (the direction of travel
+  // home) and a jewel at its tail. It is deliberately NOT a star — gold stars
+  // are reserved for the eight safe ring cells.
+  const [gateRow, gateCol] = HOME_COLUMNS[color][4];
+  const gx = gateCol + 0.5;
+  const gy = gateRow + 0.5;
+  const gateAngle = Math.round((Math.atan2(7.5 - gy, 7.5 - gx) * 180) / Math.PI);
   return HOME_COLUMNS[color].map(([row, col], k) => {
     const x = col + 0.06;
     const y = row + 0.06;
@@ -358,10 +367,18 @@ function homeColumnMarkup(color) {
     s += `<rect x="${f(x)}" y="${f(y)}" width=".88" height=".88" rx=".2" fill="url(#lane-${color})" stroke="rgba(5,7,16,.6)" stroke-width=".04"/>`;
     s += `<rect x="${f(x + 0.06)}" y="${f(y + 0.05)}" width=".76" height=".3" rx=".13" fill="#fff" opacity=".22"/>`;
     if (last) {
-      s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".36" fill="url(#portalGlow)" opacity=".75"/>`;
-      s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".3" fill="rgba(8,10,20,.42)" stroke="url(#goldRad)" stroke-width=".06"/>`;
-      s += `<path d="${starPath(col + 0.5, row + 0.5, 0.2, 0.085)}" fill="url(#goldRad)" stroke="#7a4b12" stroke-width=".025"/>`;
-      s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".04" fill="#fffbe6"/>`;
+      s += `<g class="home-gate" data-gate="${color}">`;
+      s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".38" fill="url(#portalGlow)" opacity=".7"/>`;
+      s += `<circle cx="${f(gx)}" cy="${f(gy + 0.025)}" r=".31" fill="#000" opacity=".45"/>`;
+      s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".3" fill="url(#plate-${color})" stroke="url(#goldRad)" stroke-width=".06"/>`;
+      s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".3" fill="url(#plateShade)"/>`;
+      s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".235" fill="rgba(6,9,19,.52)" stroke="${meta.pale}" stroke-opacity=".5" stroke-width=".026"/>`;
+      s += `<g transform="translate(${f(gx)} ${f(gy)}) rotate(${gateAngle})">`;
+      s += `<path class="gate-chevron" d="M-.15 -.17 L.08 0 L-.15 .17 L-.065 .17 L.165 0 L-.065 -.17 Z" fill="url(#goldRad)" stroke="#5a3a10" stroke-width=".022" stroke-linejoin="round"/>`;
+      s += `<circle cx="-.205" cy="0" r=".055" fill="${meta.pale}" stroke="${meta.deep}" stroke-width=".028"/>`;
+      s += '<circle cx="-.22" cy="-.018" r=".02" fill="#fff" opacity=".9"/>';
+      s += '</g>';
+      s += '</g>';
     } else {
       s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".1" fill="${meta.deep}" opacity=".35"/>`;
       s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".1" fill="none" stroke="#fff" stroke-width=".03" opacity=".4"/>`;
@@ -494,12 +511,15 @@ export function pawnMarkup(color) {
 /* ------------------------------------------------------------------ */
 
 export const TOKEN_BASE_SCALE = 0.78;
+// Stacked pawns: wider diagonal offsets + a slightly smaller scale for 3-4
+// stacks keep every pawn separately legible on small boards while the whole
+// group still sits inside its cell (offsets are in board units, ±0.44 = cell edge).
 const STACK_OFFSETS = {
-  2: [[-0.14, -0.1], [0.14, 0.1]],
-  3: [[-0.15, -0.11], [0.15, -0.11], [0, 0.13]],
-  4: [[-0.15, -0.12], [0.15, -0.12], [-0.15, 0.12], [0.15, 0.12]],
+  2: [[-0.18, -0.13], [0.18, 0.13]],
+  3: [[-0.19, -0.14], [0.19, -0.14], [0, 0.17]],
+  4: [[-0.18, -0.16], [0.18, -0.16], [-0.18, 0.16], [0.18, 0.16]],
 };
-const STACK_SCALE = { 1: 1, 2: 0.9, 3: 0.82, 4: 0.74 };
+const STACK_SCALE = { 1: 1, 2: 0.86, 3: 0.75, 4: 0.66 };
 
 /** Compute where every token should be drawn for a given engine state. */
 export function computeTokenPoints(state) {

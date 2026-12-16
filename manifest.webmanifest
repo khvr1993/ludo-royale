@@ -2,6 +2,7 @@
   "name": "Ludo Royale",
   "short_name": "Ludo Royale",
   "description": "A rich, fast, offline-ready Ludo board game with four royal characters, tactile dice and smart computer rivals.",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
