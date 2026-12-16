@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ludo Royale — a rich, offline Ludo board game</title>
+  <meta name="description" content="Ludo Royale is a rich, fast, offline-ready Ludo board game for one to four players: Ember Knight, Frost Queen, Jade Ranger and Solar Djinn race four pawns home.">
+  <meta name="theme-color" content="#0a0d1a">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ludo Royale">
+  <meta name="application-name" content="Ludo Royale">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <!-- Ambient background: CSS-only aurora + star dust (transform/opacity animations). -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-aurora bg-aurora--1"></div>
+    <div class="bg-aurora bg-aurora--2"></div>
+    <div class="bg-aurora bg-aurora--3"></div>
+    <div class="bg-stars"></div>
+  </div>
+
+  <div id="app" class="app" data-screen="setup">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="./icons/icon.svg" alt="" width="34" height="34">
+        <span class="brand-name">Ludo <em>Royale</em></span>
+      </div>
+      <nav class="topbar-actions" aria-label="Game options">
+        <button id="btnSpeed" class="chip" type="button" title="Toggle game speed (Normal / Fast)" aria-label="Game speed: Normal. Click to toggle Fast mode.">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>
+          <span id="speedLabel">Normal</span>
+        </button>
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true" title="Sound on / off">
+          <svg class="ic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.9 4V5.5L7.6 9.5H4z"/><path d="M16 8.6a4.8 4.8 0 0 1 0 6.8"/><path d="M18.6 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="ic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.9 4V5.5L7.6 9.5H4z"/><path d="M16.4 9.6l5 4.8M21.4 9.6l-5 4.8"/></svg>
+        </button>
+        <button id="btnRules" class="icon-btn" type="button" aria-label="How to play" title="Rules">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C10 4.9 7 4.6 4 5.1v12.8c3-.5 6-.2 8 1.5 2-1.7 5-2 8-1.5V5.1c-3-.5-6-.2-8 1.5z"/><path d="M12 6.6v12.8"/></svg>
+        </button>
+        <button id="btnInstall" class="icon-btn" type="button" aria-label="Install Ludo Royale" title="Install app" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>
+        </button>
+        <button id="btnNew" class="icon-btn" type="button" aria-label="New game" title="New game">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main class="stage">
+      <section id="hud" class="hud" aria-label="Players"></section>
+
+      <section class="board-wrap" aria-label="Ludo board">
+        <div class="board-frame">
+          <svg id="board" class="board" viewBox="0 0 15 15" role="img" aria-label="Ludo Royale board"></svg>
+          <div class="board-sheen" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <aside id="side" class="side" data-color="red" aria-label="Turn and controls">
+        <div class="turn-panel glass">
+          <div class="turn-head">
+            <span class="eyebrow" id="turnEyebrow">Turn</span>
+            <h2 class="turn-name" id="turnName">Ludo Royale</h2>
+            <p class="turn-hint" id="turnHint">Choose your seats and press Start</p>
+          </div>
+          <div class="turn-controls">
+            <div id="dice" class="die" role="img" aria-label="Die showing 6"></div>
+            <button id="btnRoll" class="btn-roll" type="button" disabled>
+              <span class="btn-roll-main">Roll</span>
+              <span class="btn-roll-key">Space</span>
+            </button>
+          </div>
+        </div>
+        <ol id="log" class="log" aria-live="polite"></ol>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Setup -->
+  <section id="setup" class="overlay overlay--setup" aria-label="Game setup">
+    <div class="setup-card">
+      <header class="setup-head">
+        <img class="setup-logo" src="./icons/icon.svg" alt="" width="84" height="84">
+        <div class="setup-heading">
+          <p class="eyebrow">A royal race for four seats</p>
+          <h1 class="setup-title">Ludo <em>Royale</em></h1>
+          <p class="setup-tag">Choose your champions. Roll sixes, capture rivals and bring all four pawns home.</p>
+        </div>
+      </header>
+
+      <div id="resumeCard" class="resume-card glass" hidden></div>
+      <div id="seatList" class="seats"></div>
+
+      <footer class="setup-foot">
+        <p id="setupHint" class="setup-hint">2 of 4 seats active</p>
+        <div class="setup-actions">
+          <button id="btnRulesSetup" class="btn-ghost" type="button">Rules</button>
+          <button id="btnStart" class="btn-roll btn-start" type="button">
+            <span class="btn-roll-main">Start Game</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Rules -->
+  <section id="rules" class="overlay overlay--rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
+    <div class="rules-card glass">
+      <header class="rules-head">
+        <span class="eyebrow">How to play</span>
+        <h2 id="rulesTitle" class="rules-title">Rules of Ludo Royale</h2>
+        <button id="btnRulesClose" class="icon-btn" type="button" aria-label="Close rules">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="rules-body">
+        <p class="rules-lead">Four champions, four pawns each. Be the first to bring all four pawns home to claim the crown.</p>
+        <ol>
+          <li><strong>The board.</strong> The shared track is a 52-cell ring. Each champion enters at its own jewelled start cell and travels 51 cells around the ring before turning into its coloured home column of five cells.</li>
+          <li><strong>Leaving the yard.</strong> Only a roll of <strong>6</strong> releases a pawn from the yard, and it is placed directly on your start cell. That roll is spent on the placement — the extra roll earned by the 6 then lets you move a pawn.</li>
+          <li><strong>Rolling sixes.</strong> Every 6 earns another roll. Roll three 6s in a row and your turn is forfeited immediately — any pending placement from the third 6 is cancelled.</li>
+          <li><strong>Capturing.</strong> Land exactly on a cell occupied by rival pawns and every rival pawn on that cell is sent back to its yard — unless the cell is a <strong>golden star</strong> (safe) or one of the four start cells. Capturing earns an extra roll.</li>
+          <li><strong>Safe cells.</strong> The eight gold-starred cells — four starts and four stars — are sanctuaries. Pawns resting there can never be captured.</li>
+          <li><strong>Stacking.</strong> Any number of your own pawns may share a cell. Rival pawns may coexist only on a safe cell.</li>
+          <li><strong>The home column.</strong> Once a pawn rounds the ring it enters its own coloured lane. Entering the lane does <em>not</em> grant an extra roll. You must roll the exact number needed to reach the final home cell — overshooting is not allowed.</li>
+          <li><strong>Reaching home.</strong> Landing exactly on the last home cell grants an extra roll and lights one of your home gems. The first player to bring all four pawns home wins the game at once.</li>
+          <li><strong>No legal move.</strong> If a roll cannot move any pawn (for example every pawn would overshoot home), the turn passes automatically.</li>
+          <li><strong>Controls.</strong> Press <kbd>Space</kbd> or <kbd>Enter</kbd> to roll, click a glowing pawn — or press <kbd>1</kbd>–<kbd>4</kbd> — to move it. Use the speed toggle for a faster game. Progress is saved automatically so you can resume later.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Victory -->
+  <section id="victory" class="overlay overlay--victory" role="dialog" aria-modal="true" aria-labelledby="victoryName" hidden>
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+    <div id="victoryCard" class="victory-card glass" data-color="red">
+      <span class="eyebrow">Victory</span>
+      <div id="victoryPortrait" class="victory-portrait"></div>
+      <span id="victoryRole" class="victory-role">Ember Knight</span>
+      <h2 id="victoryName" class="victory-name">Player</h2>
+      <p id="victorySub" class="victory-sub">claims the crown for Red</p>
+      <dl id="victoryStats" class="stats"></dl>
+      <div class="victory-actions">
+        <button id="btnAgain" class="btn-roll" type="button"><span class="btn-roll-main">Play Again</span></button>
+        <button id="btnSetupAgain" class="btn-ghost" type="button">New Setup</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="srLive" class="sr-only" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">Ludo Royale needs JavaScript to run. Please enable it and reload.</div>
+  </noscript>
+
+  <script>
+    // Service worker: relative URL + relative scope so the app works from any
+    // sub-path (e.g. https://user.github.io/ludo-royale/). Only in secure contexts.
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '[::1]';
+      if (!secure) return;
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () { /* offline support is optional */ });
+      });
+    })();
+  </script>
+</body>
+</html>
