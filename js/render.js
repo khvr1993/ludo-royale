@@ -242,7 +242,7 @@ function colorDefs(c, p) {
   <linearGradient id="lane-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.pale}"/><stop offset=".28" stop-color="${t.light}"/><stop offset=".8" stop-color="${t.main}"/><stop offset="1" stop-color="${t.dark}"/></linearGradient>
   <linearGradient id="wedge-${c}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.light}"/><stop offset=".5" stop-color="${t.main}"/><stop offset="1" stop-color="${t.dark}"/></linearGradient>
   <radialGradient id="plate-${c}" cx=".34" cy=".26" r=".95"><stop offset="0" stop-color="${t.light}"/><stop offset=".36" stop-color="${t.main}"/><stop offset=".78" stop-color="${t.dark}"/><stop offset="1" stop-color="${t.deep}"/></radialGradient>
-  <radialGradient id="pawn-${c}" cx=".34" cy=".22" r=".92"><stop offset="0" stop-color="#ffffff"/><stop offset=".15" stop-color="${m.light}"/><stop offset=".52" stop-color="${m.main}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>
+  <radialGradient id="pawn-${c}" cx=".34" cy=".18" r=".95"><stop offset="0" stop-color="${m.light}"/><stop offset=".48" stop-color="${m.main}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>
   <linearGradient id="pawn-${c}-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.main}"/><stop offset=".55" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.deep}"/></linearGradient>
   <radialGradient id="halo-${c}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${m.glow}"/><stop offset=".6" stop-color="${m.glow}" stop-opacity=".45"/><stop offset="1" stop-color="${m.glow}" stop-opacity="0"/></radialGradient>`;
 }
@@ -465,24 +465,13 @@ export function pawnMarkup(color) {
   const m = PLAYER_META[color];
   return `
   <ellipse class="pawn-halo" cx="0" cy="0.02" rx="0.52" ry="0.54" fill="url(#halo-${color})"/>
-  <ellipse cx="0" cy="0.455" rx="0.37" ry="0.11" fill="#000" opacity=".55"/>
-  <ellipse cx="0" cy="0.435" rx="0.31" ry="0.08" fill="#000" opacity=".35"/>
-  <path d="M-0.335 0.36 C-0.35 0.22 -0.22 0.15 -0.165 0.02 L0.165 0.02 C0.22 0.15 0.35 0.22 0.335 0.36 C0.26 0.46 -0.26 0.46 -0.335 0.36 Z" fill="url(#pawn-${color})" stroke="${m.dark}" stroke-width="0.028"/>
-  <path d="M0.02 0.03 C0.13 0.06 0.26 0.16 0.3 0.32 C0.28 0.42 -0.02 0.44 -0.02 0.44 Z" fill="${m.deep}" opacity=".38"/>
-  <ellipse cx="0" cy="0.365" rx="0.372" ry="0.115" fill="url(#pawn-${color}-base)" stroke="${m.deep}" stroke-width=".02"/>
-  <ellipse cx="0" cy="0.34" rx="0.335" ry="0.085" fill="${m.main}"/>
-  <path d="M-0.3 0.345 A0.33 0.085 0 0 1 0.3 0.345" fill="none" stroke="#fff" stroke-width=".035" opacity=".45" stroke-linecap="round"/>
-  <path d="M-0.27 0.33 C-0.25 0.22 -0.165 0.14 -0.12 0.03" fill="none" stroke="#fff" stroke-width="0.055" opacity=".5" stroke-linecap="round"/>
-  <circle cx="0" cy="-0.27" r="0.215" fill="url(#pawn-${color})" stroke="${m.dark}" stroke-width="0.028"/>
-  <path d="M0.05 -0.44 A0.2 0.2 0 0 1 0.19 -0.3 C0.15 -0.36 0.09 -0.41 0.02 -0.42 Z" fill="${m.deep}" opacity=".4"/>
-  <ellipse cx="-0.075" cy="-0.345" rx="0.07" ry="0.04" fill="#fff" opacity=".88" transform="rotate(-30 -0.075 -0.345)"/>
-  <ellipse cx="0.02" cy="-0.225" rx="0.026" ry="0.018" fill="#fff" opacity=".6"/>
-  <path d="M0.145 -0.1 C0.215 0.02 0.27 0.17 0.285 0.34" fill="none" stroke="${m.deep}" stroke-width="0.045" opacity=".4" stroke-linecap="round"/>
-  <ellipse cx="0" cy="-0.078" rx="0.2" ry="0.068" fill="url(#gold)" stroke="#6a4208" stroke-width="0.022"/>
-  <ellipse cx="0" cy="-0.094" rx="0.15" ry="0.036" fill="#fff" opacity=".45"/>
-  <path d="M-0.18 -0.07 A0.19 0.06 0 0 1 0.02 -0.09" fill="none" stroke="#fff8dc" stroke-width=".015" opacity=".7"/>
-  <circle cx="-0.1" cy="-0.08" r="0.028" fill="#fff8dc" opacity=".95"/>
-  <circle cx="0.115" cy="-0.068" r="0.019" fill="#fff8dc" opacity=".75"/>`;
+  <ellipse cx="0" cy="0.45" rx="0.355" ry="0.102" fill="#000" opacity=".42"/>
+  <ellipse cx="0" cy="0.376" rx="0.362" ry="0.112" fill="url(#pawn-${color}-base)" stroke="${m.deep}" stroke-width="0.02" stroke-opacity=".75"/>
+  <ellipse cx="0" cy="0.337" rx="0.334" ry="0.09" fill="${m.main}" stroke="${m.light}" stroke-width="0.024" stroke-opacity=".9"/>
+  <ellipse cx="0" cy="0.342" rx="0.302" ry="0.076" fill="${m.dark}" opacity=".2"/>
+  <path d="M0 -0.485 C0.13 -0.485 0.228 -0.392 0.228 -0.27 C0.228 -0.175 0.17 -0.105 0.126 -0.045 C0.188 0.04 0.26 0.14 0.278 0.25 C0.294 0.33 0.198 0.368 0 0.368 C-0.198 0.368 -0.294 0.33 -0.278 0.25 C-0.26 0.14 -0.188 0.04 -0.126 -0.045 C-0.17 -0.105 -0.228 -0.175 -0.228 -0.27 C-0.228 -0.392 -0.13 -0.485 0 -0.485 Z" fill="url(#pawn-${color})" stroke="${m.dark}" stroke-width="0.024" stroke-opacity=".65"/>
+  <ellipse cx="-0.086" cy="-0.352" rx="0.062" ry="0.036" fill="#fff" opacity=".58" transform="rotate(-28 -0.086 -0.352)"/>
+  `;
 }
 
 /* ------------------------------------------------------------------ */

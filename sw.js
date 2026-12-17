@@ -2,7 +2,7 @@
 // Strategy: precache the app shell; same-origin GET is cache-first with a
 // background revalidate; navigations fall back to the cached index.html.
 
-const CACHE_NAME = 'ludo-royale-v8';
+const CACHE_NAME = 'ludo-royale-v9';
 const INDEX_URL = './index.html';
 
 const PRECACHE = [
