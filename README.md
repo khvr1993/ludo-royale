@@ -6,13 +6,13 @@ A rich, fast, offline-capable Ludo board game for one to four players — built 
 
 ## Highlights
 
-- **Expensive-looking board** rendered once as SVG: lacquered wood frame with gold double bevel, midnight felt with a diagonal glass sheen, jewel-tone track tiles, gold star medallions reserved for the eight safe ring cells, colour-matched chevron home-gate medallions on the final cell of each home column, four glossy home wedges around a crowned crest, and engraved yard medallions with hand-drawn vector portraits.
-- **Four distinct champions**: Ember Knight (Red), Jade Ranger (Green), Solar Djinn (Yellow) and Frost Queen (Blue). The same vector portrait is reused in the yard medallion, the HUD, the setup screen and the victory screen.
+- **Sculpted collectible presentation**: the board sits in a dark charcoal stone-and-antique-bronze frame with a cast rim and corner rivets, matching the moody studio look of the champion portraits. Inside, jewel-tone track tiles, gold star medallions for the eight safe ring cells, colour-matched home-gate medallions, four glossy home wedges around a crowned crest and engraved yard medallions complete the set.
+- **23 collectible champions**: photorealistic figurine-bust portraits across DC (Superman, Batman, Wonder Woman, The Flash, Aquaman), Marvel (Iron Man, Spider-Man, Thor, Hulk, Captain America), X-Men (Wolverine, Cyclops, Storm), Naruto (Naruto, Sasuke, Kakashi), Dragon Ball (Goku, Vegeta), Ben 10 (Ben Tennyson) and the original four Ludo Royale champions (Ember Knight, Jade Ranger, Solar Djinn, Frost Queen). The chosen portrait appears in the yard medallion, HUD, setup screen and victory screen.
 - **Tactile pieces**: glossy pawns with gold collars, idle bob, pulsing move halos, arc hops with landing squash, capture bursts and a home-arrival pop.
-- **Chunky die**: beveled face, recessed pips with specular highlights, shake while rolling, then a bounce, glow burst and shockwave ring on settle.
+- **A die beside every player**: each active player's tactile beveled die rests on the board corner next to their home yard — tap your corner die (or press Space) to roll. The roll is a hand throw: the die launches across the corner, tumbles with decelerating spin, takes two diminishing bounces and settles face-up with a glow burst.
 - **Complete standard Ludo rules** in a pure, DOM-free engine (`js/engine.js`) that runs unchanged in Node.
-- **Modes**: 1–4 seats, each Human / Computer / Off (minimum two active seats). Play solo against the AI, pass-and-play, or mix both.
-- **Quality of life**: event log, turn banner, rules modal, autosave + resume, Normal/Fast speed toggle (0.55× timings), keyboard shortcuts, WebAudio-synthesized sound (no audio files) with a persisted mute toggle, and a "Play again" victory flow with confetti.
+- **Modes**: 1–4 seats, each Human / Computer / Off (minimum two active seats). With exactly two players the seats always snap to opposite corners (Red ↔ Yellow, Green ↔ Blue). Play solo against the AI, pass-and-play, or mix both.
+- **Quality of life**: turn banner, rules modal, autosave + resume, Normal/Fast speed toggle (0.55× timings), keyboard shortcuts, WebAudio-synthesized sound (no audio files) with a persisted mute toggle, and a "Play again" victory flow with confetti. Turn-by-turn commentary is intentionally switched off.
 - **Installable PWA**: web manifest, maskable icon, and a service worker that precaches the entire shell so the game is fully playable offline after the first load.
 - **No network requests at runtime**: no CDN fonts, images or scripts. Everything is bundled locally.
 
@@ -36,7 +36,7 @@ Push the repository contents to a Pages-enabled branch. All asset URLs, the mani
 
 | Action | Pointer / touch | Keyboard |
 | --- | --- | --- |
-| Roll the die | **Roll** button | `Space` or `Enter` |
+| Roll the die | Tap your corner die beside your home yard | `Space` or `Enter` |
 | Move a pawn | Click / tap a glowing pawn | `1` – `4` |
 | Close the rules | Close button or backdrop | `Esc` |
 
@@ -52,13 +52,14 @@ css/style.css            Visual design, layout, animations
 js/board-data.js         Authoritative geometry + presentation metadata (pure)
 js/engine.js             Pure Ludo rules engine: createGame({ players, rng })
 js/ai.js                 Pure computer-player heuristics
-js/render.js             Board SVG art, character portraits, pawns, token FX
+js/render.js             Board SVG art, champion portrait mapping, pawns, token FX
 js/dice.js               Die widget (flicker → settle bounce → burst)
 js/audio.js              WebAudio synthesizer (no sample files)
 js/main.js               Setup, turn flow, HUD, autosave, PWA install prompt
 manifest.webmanifest     PWA manifest
 sw.js                    Versioned service worker (precache + runtime cache)
 icons/                   App icons: SVG source + PNG exports
+images/champions/        Figurine-bust champion portraits (512×512 JPEG)
 ```
 
 ## Rules engine API
@@ -94,7 +95,7 @@ if (game.state.phase === 'roll') {
 
 ## Performance notes
 
-- The board art (gradients, patterns, medallions, portraits) is generated once as an SVG string and never re-rendered; gameplay only changes `transform` attributes, CSS classes and short-lived Web Animations on compositor-friendly properties.
+- The board art (gradients, patterns, medallions) is generated once as an SVG string and never re-rendered; gameplay only changes `transform` attributes, CSS classes and short-lived Web Animations on compositor-friendly properties.
 - Ambient aurora, star dust, pawn idle bob, halo pulses and wedge glow animate only `transform`/`opacity`.
 - Dice + move timings are budgeted: die roll ≤ 560 ms (380 ms flicker + 180 ms settle), a six-cell move ≤ 850 ms including capture/home flourishes, and the whole pipeline scales by 0.55 in Fast mode.
 - AI decisions take 250–450 ms (scaled in Fast mode).

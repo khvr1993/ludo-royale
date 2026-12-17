@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ludo Royale — a rich, offline Ludo board game</title>
-  <meta name="description" content="Ludo Royale is a rich, fast, offline-ready Ludo board game for two to four players. Choose from eight champions, including Iron Man, Spider-Man, Thor and Hulk, and race four pawns home.">
+  <meta name="description" content="Ludo Royale is a rich, fast, offline-ready Ludo board game for two to four players. Choose from 23 collectible champions across DC, Marvel, X-Men, Naruto, Dragon Ball and Ben 10, and race four pawns home.">
   <meta name="theme-color" content="#0a0d1a">
   <meta name="color-scheme" content="dark">
   <meta name="mobile-web-app-capable" content="yes">
@@ -18,6 +18,10 @@
   <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./css/style.css">
+  <link rel="preload" as="image" href="./images/champions/ember.jpg">
+  <link rel="preload" as="image" href="./images/champions/jade.jpg">
+  <link rel="preload" as="image" href="./images/champions/solar.jpg">
+  <link rel="preload" as="image" href="./images/champions/frost.jpg">
   <script type="module" src="./js/main.js"></script>
 </head>
 <body>
@@ -62,8 +66,10 @@
       <section class="board-wrap" aria-label="Ludo board">
         <div class="board-frame">
           <svg id="board" class="board" viewBox="0 0 15 15" role="img" aria-label="Ludo Royale board"></svg>
+          <div class="board-rivets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="board-sheen" aria-hidden="true"></div>
         </div>
+        <div id="boardDice" class="board-dice" aria-label="Player dice"></div>
       </section>
 
       <aside id="side" class="side" data-color="red" aria-label="Turn and controls">
@@ -71,17 +77,8 @@
           <div class="turn-head">
             <span class="eyebrow" id="turnEyebrow">Turn</span>
             <h2 class="turn-name" id="turnName">Ludo Royale</h2>
-            <p class="turn-hint" id="turnHint">Choose your seats and press Start</p>
-          </div>
-          <div class="turn-controls">
-            <div id="dice" class="die" role="img" aria-label="Die showing 6"></div>
-            <button id="btnRoll" class="btn-roll" type="button" disabled>
-              <span class="btn-roll-main">Roll</span>
-              <span class="btn-roll-key">Space</span>
-            </button>
           </div>
         </div>
-        <ol id="log" class="log" aria-live="polite"></ol>
       </aside>
     </main>
   </div>

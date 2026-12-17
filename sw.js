@@ -2,7 +2,7 @@
 // Strategy: precache the app shell; same-origin GET is cache-first with a
 // background revalidate; navigations fall back to the cached index.html.
 
-const CACHE_NAME = 'ludo-royale-v2';
+const CACHE_NAME = 'ludo-royale-v5';
 const INDEX_URL = './index.html';
 
 const PRECACHE = [
@@ -22,6 +22,29 @@ const PRECACHE = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
+  './images/champions/ember.jpg',
+  './images/champions/jade.jpg',
+  './images/champions/solar.jpg',
+  './images/champions/frost.jpg',
+  './images/champions/superman.jpg',
+  './images/champions/batman.jpg',
+  './images/champions/wonderwoman.jpg',
+  './images/champions/flash.jpg',
+  './images/champions/aquaman.jpg',
+  './images/champions/ironman.jpg',
+  './images/champions/spiderman.jpg',
+  './images/champions/thor.jpg',
+  './images/champions/hulk.jpg',
+  './images/champions/captain.jpg',
+  './images/champions/wolverine.jpg',
+  './images/champions/cyclops.jpg',
+  './images/champions/storm.jpg',
+  './images/champions/naruto.jpg',
+  './images/champions/sasuke.jpg',
+  './images/champions/kakashi.jpg',
+  './images/champions/goku.jpg',
+  './images/champions/vegeta.jpg',
+  './images/champions/ben10.jpg',
 ];
 
 const OFFLINE_BODY = '<!doctype html><meta charset="utf-8"><title>Ludo Royale</title><p>Offline — reopen Ludo Royale once you are back online.</p>';

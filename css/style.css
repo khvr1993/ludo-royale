@@ -231,6 +231,7 @@ kbd {
   transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 .pcard-avatar svg { display: block; width: 100%; height: 100%; }
+.portrait image { image-rendering: auto; }
 
 .pcard-info { min-width: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pcard-name {
@@ -277,44 +278,71 @@ kbd {
    -------------------------------------------------------------------------- */
 
 .board-wrap {
-  grid-area: board; justify-self: center;
+  position: relative; grid-area: board; justify-self: center;
   width: min(92vmin, 760px); max-width: 100%;
 }
 .board-frame {
   position: relative;
-  padding: clamp(7px, 1.5vmin, 14px);
-  border-radius: clamp(20px, 4.4vmin, 36px);
+  padding: clamp(9px, 1.9vmin, 18px);
+  border-radius: clamp(20px, 4.4vmin, 34px);
   background:
-    repeating-linear-gradient(92deg, rgba(255, 226, 170, 0.035) 0 2px, transparent 2px 9px),
-    linear-gradient(138deg, #4c2d18 0%, #2b160b 24%, #1a0d07 50%, #301b0e 74%, #140a05 100%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E"),
+    radial-gradient(120% 80% at 22% 0%, rgba(255, 236, 200, 0.09), transparent 55%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 9px),
+    linear-gradient(318deg, rgba(0, 0, 0, 0.25) 0 2px, transparent 2px 9px),
+    linear-gradient(150deg, #2a2b31 0%, #17181d 26%, #0d0e12 52%, #1c1d23 76%, #0a0b0e 100%);
   box-shadow:
-    0 44px 80px -34px rgba(0, 0, 0, 0.95),
-    0 22px 34px -20px rgba(0, 0, 0, 0.85),
-    0 0 0 1px #070403,
-    inset 0 2px 0 rgba(255, 222, 165, 0.22),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.7);
+    0 48px 90px -36px rgba(0, 0, 0, 0.98),
+    0 24px 38px -22px rgba(0, 0, 0, 0.9),
+    0 0 0 1px #040406,
+    inset 0 2px 0 rgba(226, 214, 190, 0.22),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.8),
+    inset 3px 0 6px rgba(0, 0, 0, 0.45),
+    inset -3px 0 6px rgba(0, 0, 0, 0.45);
 }
+/* Cast-bronze outer rim */
 .board-frame::before {
-  content: ""; position: absolute; inset: clamp(3px, 0.65vmin, 6px); z-index: 2; pointer-events: none;
-  border-radius: inherit; border: 1.5px solid rgba(242, 198, 109, 0.78);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(0, 0, 0, 0.55), 0 0 16px rgba(242, 198, 109, 0.18);
+  content: ""; position: absolute; inset: clamp(3px, 0.7vmin, 7px); z-index: 2; pointer-events: none;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(145deg, #d9c9a8, #8a7a5c 22%, #3a3428 48%, #b8a888 70%, #4a4132 100%) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), inset 0 0 10px rgba(0, 0, 0, 0.7), 0 0 18px rgba(0, 0, 0, 0.6);
+  opacity: 0.92;
 }
+/* Inner recessed bevel around the playfield */
 .board-frame::after {
-  content: ""; position: absolute; inset: clamp(6px, 1.25vmin, 11px); z-index: 3; pointer-events: none;
-  border-radius: clamp(13px, 3.2vmin, 26px); border: 1px solid rgba(255, 238, 195, 0.2);
+  content: ""; position: absolute; inset: clamp(7px, 1.5vmin, 13px); z-index: 3; pointer-events: none;
+  border-radius: clamp(13px, 3.2vmin, 25px);
+  border: 1px solid rgba(226, 214, 190, 0.14);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 2px 6px rgba(0, 0, 0, 0.55);
 }
+/* Corner rivets, echoing the figurine plinth brackets */
+.board-rivets { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.board-rivets i {
+  position: absolute; width: clamp(6px, 1.1vmin, 9px); aspect-ratio: 1 / 1; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #f1e4c6 0%, #a99878 34%, #4c4333 68%, #1a160f 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+.board-rivets i:nth-child(1) { left: clamp(8px, 1.7vmin, 15px); top: clamp(8px, 1.7vmin, 15px); }
+.board-rivets i:nth-child(2) { right: clamp(8px, 1.7vmin, 15px); top: clamp(8px, 1.7vmin, 15px); }
+.board-rivets i:nth-child(3) { left: clamp(8px, 1.7vmin, 15px); bottom: clamp(8px, 1.7vmin, 15px); }
+.board-rivets i:nth-child(4) { right: clamp(8px, 1.7vmin, 15px); bottom: clamp(8px, 1.7vmin, 15px); }
 .board {
   display: block; position: relative; z-index: 1; width: 100%; height: auto; aspect-ratio: 1 / 1;
-  border-radius: clamp(12px, 3vmin, 25px);
+  border-radius: clamp(10px, 2.8vmin, 22px);
+  box-shadow: 0 10px 22px -8px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.9);
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .board text { font-family: var(--font-ui); user-select: none; pointer-events: none; }
 .board-sheen {
-  position: absolute; inset: clamp(6px, 1.25vmin, 11px); z-index: 4; pointer-events: none;
-  border-radius: clamp(13px, 3.2vmin, 26px);
+  position: absolute; inset: clamp(7px, 1.5vmin, 13px); z-index: 4; pointer-events: none;
+  border-radius: clamp(11px, 2.9vmin, 23px);
   background: linear-gradient(118deg,
-    transparent 0%, transparent 30%, rgba(255, 255, 255, 0.055) 39%, rgba(255, 255, 255, 0.15) 46%,
-    rgba(255, 255, 255, 0.04) 53%, transparent 62%, transparent 100%);
+    transparent 0%, transparent 30%, rgba(255, 255, 255, 0.05) 39%, rgba(255, 240, 215, 0.13) 46%,
+    rgba(255, 255, 255, 0.035) 53%, transparent 62%, transparent 100%);
   mix-blend-mode: screen;
 }
 
@@ -412,11 +440,15 @@ kbd {
 }
 .turn-controls { flex: 0 0 auto; display: flex; align-items: center; gap: 11px; }
 
-/* Die */
-.die {
-  position: relative; flex: 0 0 auto;
-  width: clamp(50px, 8.2vmin, 70px); aspect-ratio: 1 / 1;
+/* Per-player die (rests on the board corner beside its home yard) */
+.pcard-die {
+  position: relative; display: block; flex: 0 0 auto;
+  width: clamp(40px, 7vmin, 58px); aspect-ratio: 1 / 1;
   border-radius: 23%;
+  perspective: 420px;
+}
+.die-shell {
+  position: absolute; inset: 0; border-radius: 23%;
   background:
     radial-gradient(circle at 26% 18%, rgba(255, 255, 255, 0.85), transparent 46%),
     linear-gradient(148deg, #fffaf0 0%, #f3e2c4 32%, #dcc199 62%, #b8966a 100%);
@@ -425,13 +457,12 @@ kbd {
     inset 2px 0 3px rgba(255, 255, 255, 0.45),
     inset -3px 0 5px rgba(110, 70, 30, 0.3),
     inset 0 -5px 7px rgba(110, 70, 30, 0.5),
-    0 4px 0 #8f6c44, 0 7px 0 #6f5130, 0 9px 0 #523a20,
-    0 17px 18px -5px rgba(0, 0, 0, 0.72),
-    0 0 24px -8px rgba(242, 198, 109, 0.4);
+    0 3px 0 #8f6c44, 0 5px 0 #6f5130, 0 7px 0 #523a20,
+    0 11px 12px -4px rgba(0, 0, 0, 0.72);
   transform: rotate(-4deg);
   will-change: transform;
 }
-.die::after {
+.die-shell::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: repeating-linear-gradient(48deg, rgba(120, 80, 30, 0.06) 0 1px, transparent 1px 3px);
 }
@@ -452,7 +483,7 @@ kbd {
   background: radial-gradient(circle at 36% 28%, #ffe0d6 0%, #ff6a55 28%, #c01d25 64%, #6a0a12 100%);
   box-shadow: inset 0 1.5px 2.5px rgba(60, 0, 0, 0.55), 0 0 12px rgba(255, 90, 70, 0.7), 0 1.5px 1px rgba(255, 255, 255, 0.6);
 }
-.die:not(.is-rolling) .pip { transition: transform 0.13s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.08s linear; }
+.pcard-die:not(.is-rolling) .pip { transition: transform 0.13s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.08s linear; }
 
 .die-burst, .die-ring { position: absolute; border-radius: 50%; pointer-events: none; opacity: 0; }
 .die-burst {
@@ -460,27 +491,53 @@ kbd {
   background: radial-gradient(closest-side, rgba(255, 238, 175, 0.85) 0%, rgba(255, 190, 90, 0.32) 48%, transparent 74%);
 }
 .die-ring { inset: -5%; border: 2px solid rgba(255, 222, 145, 0.9); box-shadow: 0 0 12px rgba(255, 205, 110, 0.7); }
-.die.is-rolling { animation: dieShake calc(0.19s * var(--speed)) linear infinite; }
-.die.is-settling { animation: dieBounce calc(0.18s * var(--speed)) cubic-bezier(0.3, 0.7, 0.4, 1) 1; }
-.die.is-bursting .die-burst { animation: dieBurst calc(0.36s * var(--speed)) ease-out 1; }
-.die.is-bursting .die-ring { animation: dieRing calc(0.44s * var(--speed)) ease-out 1; }
-@keyframes dieShake {
-  0% { transform: rotate(-4deg) translate3d(0, 0, 0) scale(1); }
-  20% { transform: rotate(24deg) translate3d(6%, -22%, 0) scale(1.1); }
-  40% { transform: rotate(-26deg) translate3d(-7%, -8%, 0) scale(0.94); }
-  60% { transform: rotate(18deg) translate3d(5%, -18%, 0) scale(1.07); }
-  80% { transform: rotate(-16deg) translate3d(-4%, -4%, 0) scale(0.98); }
-  100% { transform: rotate(-4deg) translate3d(0, 0, 0) scale(1); }
-}
-@keyframes dieBounce {
-  0% { transform: translateY(0) rotate(-4deg) scale(1); }
-  25% { transform: translateY(-28%) rotate(14deg) scale(1.2); }
-  55% { transform: translateY(6%) rotate(-10deg) scale(0.88); }
-  78% { transform: translateY(-8%) rotate(5deg) scale(1.08); }
-  100% { transform: translateY(0) rotate(-4deg) scale(1); }
-}
+.pcard-die.is-bursting .die-burst { animation: dieBurst calc(0.36s * var(--speed)) ease-out 1; }
+.pcard-die.is-bursting .die-ring { animation: dieRing calc(0.44s * var(--speed)) ease-out 1; }
 @keyframes dieBurst { 0% { opacity: 0; transform: scale(0.45); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
 @keyframes dieRing { 0% { opacity: 0.95; transform: scale(0.75); } 100% { opacity: 0; transform: scale(2.3); } }
+
+/* Board-corner dice: one die rests just outside each active player's yard
+   corner, so it always sits beside the player it belongs to. */
+.board-dice {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none;
+}
+.board-die {
+  position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 0; border: 0; border-radius: 16px; background: transparent; color: var(--cl);
+  cursor: default; pointer-events: none; touch-action: manipulation;
+  opacity: 0.42; filter: saturate(0.45);
+  transition: opacity 0.25s ease, filter 0.25s ease, transform 0.2s ease;
+}
+.board-die[hidden] { display: none; }
+.board-die[data-roll="red"] { top: -1.4%; left: -1.4%; }
+.board-die[data-roll="green"] { top: -1.4%; right: -1.4%; }
+.board-die[data-roll="yellow"] { bottom: -1.4%; right: -1.4%; flex-direction: column-reverse; }
+.board-die[data-roll="blue"] { bottom: -1.4%; left: -1.4%; flex-direction: column-reverse; }
+.board-die.is-turn { opacity: 1; filter: none; }
+.board-die .pcard-die { border-radius: 26%; transition: box-shadow 0.25s ease; }
+.board-die.is-turn .pcard-die {
+  box-shadow: 0 0 0 2px var(--c), 0 0 0 3px rgba(0, 0, 0, 0.5), 0 0 20px -2px var(--cg);
+}
+.board-die-label {
+  font-size: 7.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1;
+  color: var(--cp); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  opacity: 0; transition: opacity 0.2s ease;
+}
+.board-die.is-turn .board-die-label { opacity: 0.9; }
+.board-die.is-ready { cursor: pointer; pointer-events: auto; }
+.board-die.is-ready .pcard-die { animation: diePrompt calc(1.2s * var(--speed)) ease-in-out infinite alternate; }
+@keyframes diePrompt {
+  from { transform: translateY(0) rotate(-4deg); }
+  to { transform: translateY(-3px) rotate(3deg); }
+}
+@media (hover: hover) {
+  .board-die.is-ready:hover { transform: translateY(-1px) scale(1.05); }
+}
+.board-die:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.board-die:disabled { cursor: default; }
+
+/* Side panel no longer holds a die or a roll button; keep legacy rules inert. */
+.turn-controls, .die { display: none; }
 
 /* Embossed gold button */
 .btn-roll {
@@ -784,13 +841,13 @@ kbd {
   .rules-head { padding: 16px 16px 10px; }
   .victory-card { padding: 20px 16px 18px; }
   .pcard-name { font-size: 8.5px; letter-spacing: 0.05em; }
+  .pcard-die { width: clamp(34px, 9.6vw, 46px); }
+  .board-die-label { display: none; }
   .pcard-role { display: none; }
   .pcard-avatar { width: 36px; height: 36px; }
   .pcard { padding: 7px 3px 6px; }
   .pips { gap: 4px; }
   .turn-panel { gap: 7px; padding: 10px 10px 11px; }
-  .turn-controls { gap: 7px; }
-  .die { width: 50px; }
   .btn-roll { min-width: 88px; padding: 0 12px; }
 }
 
@@ -799,7 +856,7 @@ kbd {
    -------------------------------------------------------------------------- */
 
 @media (min-width: 640px) {
-  .hud { gap: 9px; }
+  .hud { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; }
   .pcard {
     flex-direction: row; align-items: center; text-align: left; gap: 9px;
     padding: 9px 10px; border-radius: 17px;
@@ -835,7 +892,7 @@ kbd {
     justify-content: center; align-items: start; align-content: start;
   }
   .board-wrap { width: min(92vmin, 760px, calc(100vw - 440px)); }
-  .hud { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-content: start; }
+  .hud { grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
   .pcard { padding: 10px 10px; gap: 8px; }
   .pcard-avatar { width: 42px; height: 42px; }
   .pcard-name { font-size: 10.5px; letter-spacing: 0.06em; }
@@ -843,10 +900,8 @@ kbd {
   .side { gap: 10px; }
   .turn-panel { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px 18px; }
   .turn-head { text-align: center; }
-  .turn-controls { justify-content: center; gap: 16px; }
   .turn-hint { -webkit-line-clamp: 3; }
   .log { min-height: 62px; padding: 2px 10px; }
-  .die { width: clamp(58px, 7vmin, 72px); }
   .board-sheen { background: linear-gradient(118deg, transparent 0%, transparent 28%, rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0.14) 46%, rgba(255, 255, 255, 0.04) 54%, transparent 64%, transparent 100%); }
 }
 

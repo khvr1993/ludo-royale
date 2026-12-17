@@ -1,7 +1,7 @@
 {
   "name": "Ludo Royale",
   "short_name": "Ludo Royale",
-  "description": "A rich, fast, offline-ready Ludo board game with four royal characters, tactile dice and smart computer rivals.",
+  "description": "A rich, fast, offline-ready Ludo board game with 23 collectible champions across DC, Marvel, X-Men, Naruto, Dragon Ball and Ben 10, per-player tactile dice and smart computer rivals.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

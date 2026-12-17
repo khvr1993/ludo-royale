@@ -59,9 +59,7 @@ const els = {
   board: $('#board'),
   turnEyebrow: $('#turnEyebrow'),
   turnName: $('#turnName'),
-  turnHint: $('#turnHint'),
-  btnRoll: $('#btnRoll'),
-  log: $('#log'),
+  boardDice: $('#boardDice'),
   setup: $('#setup'),
   seatList: $('#seatList'),
   resumeCard: $('#resumeCard'),
@@ -96,7 +94,11 @@ const els = {
 
 const audio = createAudio();
 let renderer;
-let die;
+let dice = {};
+
+function dieFor(color) {
+  return dice[color] || Object.values(dice)[0] || { roll: async ({ value }) => { await wait(200); }, show() {} };
+}
 
 const app = {
   session: 0,
@@ -113,13 +115,31 @@ const app = {
   lastFocus: null,
 };
 
-/** Default setup: exactly two active players (one human, one computer). */
+/** Default setup: exactly two active players (human vs computer) seated opposite. */
 function defaultSeats() {
-  return COLORS.map((color, i) => ({
-    type: i === 0 ? 'human' : i === 1 ? 'ai' : 'off',
+  return COLORS.map((color) => ({
+    type: color === 'red' ? 'human' : color === 'yellow' ? 'ai' : 'off',
     name: DEFAULT_NAMES[color],
     champion: DEFAULT_CHAMPIONS[color],
   }));
+}
+
+/**
+ * With exactly two active seats they must be opposite: red plays yellow and
+ * green plays blue. If seats end up adjacent, mirror the second active seat
+ * across the board (keeping its human/computer type and name).
+ */
+const OPPOSITE = Object.freeze({ red: 'yellow', yellow: 'red', green: 'blue', blue: 'green' });
+
+function oppositeIndexOf(index) {
+  return COLORS.indexOf(OPPOSITE[COLORS[index]]);
+}
+
+/** Find an index of an inactive seat that is opposite the given index, if any. */
+function findOppositeInactive(index) {
+  const opp = oppositeIndexOf(index);
+  if (opp >= 0 && app.seats[opp].type === 'off') return opp;
+  return -1;
 }
 
 function championIdOf(seat, color) {
@@ -137,6 +157,11 @@ function championArtMap() {
   const map = {};
   for (const color of COLORS) map[color] = championOf(color).art;
   return map;
+}
+
+/** Map of colour -> portrait art key for every champion (pre-caches images). */
+function allChampionArt() {
+  return CHAMPIONS.map((c) => c.art);
 }
 
 function loadSeats() {
@@ -171,7 +196,20 @@ function loadSeats() {
         }
         used.add(id);
       }
-      if (seats.filter((s) => s.type !== 'off').length >= 2) return seats;
+      const activeLoaded = seats.map((s, i) => (s.type !== 'off' ? i : -1)).filter((i) => i >= 0);
+      if (activeLoaded.length === 2) {
+        const [a, b] = activeLoaded;
+        if (oppositeIndexOf(a) !== b) {
+          const target = oppositeIndexOf(a);
+          const from = seats[b];
+          const moverChampion = CHAMPION_BY_ID[from.champion] ? from.champion : DEFAULT_CHAMPIONS[COLORS[b]];
+          seats[target] = { type: from.type, name: from.name, champion: moverChampion };
+          const used = new Set([a, target].map((i) => (CHAMPION_BY_ID[seats[i].champion] ? seats[i].champion : DEFAULT_CHAMPIONS[COLORS[i]])));
+          const freeChampion = [DEFAULT_CHAMPIONS[COLORS[b]], ...CHAMPIONS.map((c) => c.id)].find((id) => !used.has(id));
+          seats[b] = { type: 'off', name: DEFAULT_NAMES[COLORS[b]], champion: freeChampion || DEFAULT_CHAMPIONS[COLORS[b]] };
+        }
+      }
+      if (activeLoaded.length >= 2) return seats;
     }
   } catch { /* fall through to defaults */ }
   return defaultSeats();
@@ -215,7 +253,19 @@ function clearSave() {
 /* Toast + announcements + log                                         */
 /* ------------------------------------------------------------------ */
 
+// In-game commentary is switched off: toasts only surface setup/save/install
+// feedback, never turn-by-turn narration.
+const COMMENTARY = false;
+
 function toast(text, ms = 1500) {
+  if (!COMMENTARY) return;
+  els.toast.textContent = text;
+  els.toast.classList.add('show');
+  clearTimeout(app.toastTimer);
+  app.toastTimer = setTimeout(() => els.toast.classList.remove('show'), ms);
+}
+
+function notify(text, ms = 1500) {
   els.toast.textContent = text;
   els.toast.classList.add('show');
   clearTimeout(app.toastTimer);
@@ -233,18 +283,11 @@ function announce(text) {
   setTimeout(() => { els.srLive.textContent = text; }, 30);
 }
 
-function logEvent(text, color = null) {
-  app.events.unshift({ text, color });
-  if (app.events.length > 4) app.events.length = 4;
-  renderLog();
+function logEvent() {
+  // Turn commentary disabled.
 }
 
-function renderLog() {
-  els.log.innerHTML = app.events.slice(0, 3).map((ev) => {
-    const dot = ev.color ? PLAYER_META[ev.color].main : '#f2c66d';
-    return `<li style="--dot:${dot}"><i></i><span>${escapeHtml(ev.text)}</span></li>`;
-  }).join('');
-}
+function renderLog() {}
 
 /* ------------------------------------------------------------------ */
 /* HUD                                                                 */
@@ -263,6 +306,19 @@ function buildHud() {
       </div>
     </article>`;
   }).join('');
+  // Each player's die rests on the board corner next to their home yard.
+  els.boardDice.innerHTML = COLORS.map((color) => {
+    const meta = PLAYER_META[color];
+    return `<button class="board-die" type="button" data-roll="${color}" data-color="${color}" aria-label="Roll die for ${meta.label}" title="Roll die">
+      <span class="pcard-die" data-die="${color}" role="img" aria-label="Die showing 6"></span>
+      <span class="board-die-label">${meta.label}</span>
+    </button>`;
+  }).join('');
+  dice = {};
+  for (const color of COLORS) {
+    const host = els.boardDice.querySelector(`.pcard-die[data-die="${color}"]`);
+    if (host) dice[color] = createDice(host);
+  }
 }
 
 function updateHud() {
@@ -285,6 +341,19 @@ function updateHud() {
     card.querySelectorAll('.pip-gem').forEach((gem, i) => gem.classList.toggle('on', on && i < home));
     card.setAttribute('aria-label', `${name}: ${on ? `${home} of ${TOKENS_PER_PLAYER} pawns home` : 'seat empty'}${on && color === activeColor ? ', active turn' : ''}`);
   }
+  for (const color of COLORS) {
+    const btn = els.boardDice.querySelector(`.board-die[data-roll="${color}"]`);
+    if (!btn) continue;
+    const player = state ? state.players.find((p) => p.color === color) : null;
+    btn.hidden = !(player && player.active);
+    btn.classList.toggle('is-turn', Boolean(player && player.active && color === activeColor));
+  }
+}
+
+function typeHuman(color) {
+  if (!app.game) return false;
+  const player = app.game.state.players.find((p) => p.color === color);
+  return Boolean(player && player.type === 'human');
 }
 
 /* ------------------------------------------------------------------ */
@@ -293,9 +362,17 @@ function updateHud() {
 
 function updateRollButton() {
   const state = app.game ? app.game.state : null;
-  const can = Boolean(state && state.phase === 'roll' && app.game.current.type === 'human' && !app.busy);
-  els.btnRoll.disabled = !can;
-  els.btnRoll.classList.toggle('is-ready', can);
+  const activeColor = state && state.phase !== 'over' ? app.game.current.color : null;
+  for (const color of COLORS) {
+    const btn = els.boardDice.querySelector(`.board-die[data-roll="${color}"]`);
+    if (!btn) continue;
+    const player = state ? state.players.find((p) => p.color === color) : null;
+    const on = Boolean(player && player.active);
+    const can = Boolean(on && color === activeColor && state.phase === 'roll' && player.type === 'human' && !app.busy);
+    btn.disabled = !can;
+    btn.classList.toggle('is-ready', can);
+    btn.classList.toggle('is-turn', Boolean(on && color === activeColor));
+  }
 }
 
 function updateUi() {
@@ -316,18 +393,6 @@ function updateUi() {
     ? 'Game over'
     : `${meta.label} · ${player.type === 'human' ? 'Human turn' : 'Computer turn'}`;
 
-  let hint;
-  if (over) hint = 'The crown has been claimed';
-  else if (state.phase === 'roll') {
-    hint = player.type === 'human'
-      ? 'Roll the die — or press Space'
-      : `${championOf(color).name} is thinking…`;
-  } else {
-    hint = player.type === 'human'
-      ? `Rolled ${state.dice} — choose a glowing pawn`
-      : `Rolled ${state.dice} — choosing a move…`;
-  }
-  els.turnHint.textContent = hint;
   updateRollButton();
 }
 
@@ -442,14 +507,53 @@ function openSetup() {
 /* Game lifecycle                                                      */
 /* ------------------------------------------------------------------ */
 
+/** Seat list passed to the engine: every seat with its champion preserved. */
+function enginePlayers() {
+  return app.seats.map((s) => ({ type: s.type, name: s.name, champion: s.champion }));
+}
+
+function activeSeatIndices(seats = app.seats) {
+  return seats.map((s, i) => (s.type !== 'off' ? i : -1)).filter((i) => i >= 0);
+}
+
+/**
+ * Ludo rule: when exactly two players sit down they must be opposite
+ * (red ↔ yellow, green ↔ blue). Moves the latest active seat to its opposite
+ * seat, swapping out whatever was there, and returns true if anything moved.
+ */
+function ensureOppositeSeats(latestIndex = -1) {
+  const active = activeSeatIndices();
+  if (active.length !== 2) return false;
+  const [a, b] = active;
+  if (oppositeIndexOf(a) === b) return false;
+  const mover = latestIndex === a || latestIndex === b ? latestIndex : b;
+  const other = mover === a ? b : a;
+  const target = oppositeIndexOf(other);
+  const from = app.seats[mover];
+  const moverChampion = championIdOf(from, COLORS[mover]);
+  // The mover keeps their own type, name and champion; the seat they vacated
+  // is freed (with a champion nobody else is using).
+  app.seats[target] = { type: from.type, name: from.name, champion: moverChampion };
+  const used = new Set(activeSeatIndices().map((i) => championIdOf(app.seats[i], COLORS[i])));
+  const freeChampion = [DEFAULT_CHAMPIONS[COLORS[mover]], ...CHAMPIONS.map((c) => c.id)]
+    .find((id) => !used.has(id));
+  app.seats[mover] = {
+    type: 'off',
+    name: DEFAULT_NAMES[COLORS[mover]],
+    champion: freeChampion || DEFAULT_CHAMPIONS[COLORS[mover]],
+  };
+  return true;
+}
+
 function startFromSetup() {
-  const active = app.seats.filter((s) => s.type !== 'off').length;
-  if (active < 2) { toast('Pick at least two seats'); return; }
+  const active = activeSeatIndices();
+  if (active.length < 2) { notify('Pick at least two seats'); return; }
+  ensureOppositeSeats(active[active.length - 1]);
   let game;
   try {
-    game = createGame({ players: app.seats.map((s) => ({ type: s.type, name: s.name })) });
+    game = createGame({ players: enginePlayers() });
   } catch {
-    toast('Could not start — check the seats');
+    notify('Could not start — check the seats');
     return;
   }
   saveSeats();
@@ -469,6 +573,22 @@ function beginGame(game, { resumed = false } = {}) {
   hideOverlay(els.rules);
   els.confetti.innerHTML = '';
   els.app.dataset.screen = 'game';
+  // Keep the setup seats in sync with the engine state (covers resumed games
+  // where champion choices live on the saved players).
+  app.seats = COLORS.map((color, i) => {
+    const player = game.state.players.find((p) => p.color === color);
+    const prev = app.seats[i] || {};
+    if (!player) return { type: 'off', name: DEFAULT_NAMES[color], champion: DEFAULT_CHAMPIONS[color] };
+    const champ = player.champion && CHAMPION_BY_ID[player.champion]
+      ? player.champion
+      : championIdOf(prev, color);
+    return {
+      type: player.active ? player.type : 'off',
+      name: player.name || DEFAULT_NAMES[color],
+      champion: champ,
+    };
+  });
+  saveSeats();
   renderer.setWinner(null);
   renderer.clearMovable();
   renderer.setCharacters(championArtMap());
@@ -495,12 +615,12 @@ function rematch() {
   const seats = app.game.state.players.map((p) => ({
     type: p.type,
     name: p.name,
-    champion: championIdOf(app.seats[COLORS.indexOf(p.color)], p.color),
+    champion: p.champion || championIdOf(app.seats[COLORS.indexOf(p.color)], p.color),
   }));
   app.seats = seats;
   saveSeats();
   let game;
-  try { game = createGame({ players: seats }); } catch { openSetup(); return; }
+  try { game = createGame({ players: enginePlayers() }); } catch { openSetup(); return; }
   beginGame(game);
 }
 
@@ -555,12 +675,11 @@ async function doRoll() {
   const name = (state.players.find((p) => p.color === color) || { name: label }).name;
 
   audio.dice(app.speed);
-  await die.roll({ value: rolled.roll, speed: app.speed });
+  await dieFor(color).roll({ value: rolled.roll, speed: app.speed });
   if (session !== app.session) return;
 
   if (rolled.forfeited) {
     audio.pass();
-    toast(`Three sixes · ${label} forfeits`, 1600);
     announce(`${name} rolled three sixes. Turn forfeited.`);
     logEvent(`${name} rolled three 6s — turn forfeited`, color);
     updateHud();
@@ -575,7 +694,6 @@ async function doRoll() {
 
   if (rolled.passed) {
     audio.pass();
-    toast(`No moves · ${label}`, 1600);
     announce(`No moves for ${name}.`);
     logEvent(`No moves · ${name} rolled ${rolled.roll}`, color);
     updateHud();
@@ -774,7 +892,6 @@ function toggleSpeed() {
   storageSet(KEYS.speed, app.speed < 1 ? '1' : '0');
   applySpeedUi();
   audio.click();
-  toast(app.speed < 1 ? 'Fast mode · quicker moves' : 'Normal speed', 1100);
 }
 
 function applySoundUi() {
@@ -787,7 +904,6 @@ function toggleSound() {
   audio.setMuted(!audio.muted);
   applySoundUi();
   if (!audio.muted) audio.click();
-  toast(audio.muted ? 'Sound off' : 'Sound on', 1000);
 }
 
 /* ------------------------------------------------------------------ */
@@ -805,17 +921,21 @@ function bindEvents() {
     if (!seat || !['human', 'ai', 'off'].includes(value)) return;
     seat.type = value;
     if (!seat.name.trim()) seat.name = DEFAULT_NAMES[COLORS[index]];
-    const card = btn.closest('.seat-card');
-    card.dataset.type = value;
-    card.querySelectorAll('.seg-btn').forEach((b) => {
-      const on = b.dataset.value === value;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
     audio.unlock();
     audio.click();
+    const moved = ensureOppositeSeats(value !== 'off' ? index : -1);
     saveSeats();
-    updateSetupState();
+    if (moved) renderSetup();
+    else {
+      const card = btn.closest('.seat-card');
+      card.dataset.type = value;
+      card.querySelectorAll('.seg-btn').forEach((b) => {
+        const on = b.dataset.value === value;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      updateSetupState();
+    }
   });
 
   els.seatList.addEventListener('input', (e) => {
@@ -868,18 +988,22 @@ function bindEvents() {
     if (btn.dataset.resume === 'discard') {
       clearSave();
       refreshResumeCard();
-      toast('Saved game discarded', 1200);
+      notify('Saved game discarded', 1200);
       return;
     }
     if (!app.savedState) { refreshResumeCard(); return; }
     let game;
-    try { game = createGame({ savedState: app.savedState }); } catch { clearSave(); refreshResumeCard(); toast('Saved game could not be restored'); return; }
+    try { game = createGame({ savedState: app.savedState }); } catch { clearSave(); refreshResumeCard(); notify('Saved game could not be restored'); return; }
     audio.unlock();
     beginGame(game, { resumed: true });
   });
 
-  els.btnRoll.addEventListener('click', () => {
-    if (els.btnRoll.disabled) return;
+  // Per-player dice: each die rests on its player's board corner and is the
+  // roll control for that player.
+  els.boardDice.addEventListener('click', (e) => {
+    const btn = e.target.closest('.board-die');
+    if (!btn || btn.disabled) return;
+    if (!app.game || app.game.current.color !== btn.dataset.roll) return;
     doRoll();
   });
 
@@ -916,7 +1040,7 @@ function bindEvents() {
   window.addEventListener('appinstalled', () => {
     app.installPrompt = null;
     els.btnInstall.hidden = true;
-    toast('Ludo Royale installed', 1500);
+    notify('Ludo Royale installed', 1500);
   });
   els.btnInstall.addEventListener('click', async () => {
     const prompt = app.installPrompt;
@@ -948,10 +1072,11 @@ function bindEvents() {
     const isRollKey = e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter';
     if (isRollKey) {
       const focused = document.activeElement;
-      if (focused && focused !== document.body && ['BUTTON', 'A', 'INPUT'].includes(focused.tagName)) return;
+      if (focused && focused !== document.body && focused.tagName === 'A') return;
       e.preventDefault();
       if (e.repeat) return;
-      if (!els.btnRoll.disabled) doRoll();
+      const state = app.game.state;
+      if (!app.busy && state.phase === 'roll' && app.game.current.type === 'human') doRoll();
       return;
     }
     if (e.key >= '1' && e.key <= '4' && !e.repeat) {
@@ -996,7 +1121,6 @@ function init() {
   app.seats = loadSeats();
 
   renderer = createBoardRenderer(els.board);
-  die = createDice($('#dice'));
   buildHud();
   renderer.layout(initialBoardState());
 

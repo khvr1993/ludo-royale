@@ -135,14 +135,29 @@ export const PLAYER_META = Object.freeze({
  * choices available on the setup screen.
  */
 export const CHAMPIONS = Object.freeze([
-  Object.freeze({ id: 'ember', name: 'Ember Knight', art: 'red' }),
-  Object.freeze({ id: 'jade', name: 'Jade Ranger', art: 'green' }),
-  Object.freeze({ id: 'solar', name: 'Solar Djinn', art: 'yellow' }),
-  Object.freeze({ id: 'frost', name: 'Frost Queen', art: 'blue' }),
-  Object.freeze({ id: 'ironman', name: 'Iron Man', art: 'iron' }),
-  Object.freeze({ id: 'spiderman', name: 'Spider-Man', art: 'spider' }),
-  Object.freeze({ id: 'thor', name: 'Thor', art: 'thunder' }),
-  Object.freeze({ id: 'hulk', name: 'Hulk', art: 'hulk' }),
+  Object.freeze({ id: 'ember', name: 'Ember Knight', art: 'red', universe: 'Ludo Royale' }),
+  Object.freeze({ id: 'jade', name: 'Jade Ranger', art: 'green', universe: 'Ludo Royale' }),
+  Object.freeze({ id: 'solar', name: 'Solar Djinn', art: 'yellow', universe: 'Ludo Royale' }),
+  Object.freeze({ id: 'frost', name: 'Frost Queen', art: 'blue', universe: 'Ludo Royale' }),
+  Object.freeze({ id: 'superman', name: 'Superman', art: 'superman', universe: 'DC' }),
+  Object.freeze({ id: 'batman', name: 'Batman', art: 'batman', universe: 'DC' }),
+  Object.freeze({ id: 'wonderwoman', name: 'Wonder Woman', art: 'wonderwoman', universe: 'DC' }),
+  Object.freeze({ id: 'flash', name: 'The Flash', art: 'flash', universe: 'DC' }),
+  Object.freeze({ id: 'aquaman', name: 'Aquaman', art: 'aquaman', universe: 'DC' }),
+  Object.freeze({ id: 'ironman', name: 'Iron Man', art: 'ironman', universe: 'Marvel' }),
+  Object.freeze({ id: 'spiderman', name: 'Spider-Man', art: 'spider', universe: 'Marvel' }),
+  Object.freeze({ id: 'thor', name: 'Thor', art: 'thunder', universe: 'Marvel' }),
+  Object.freeze({ id: 'hulk', name: 'Hulk', art: 'hulk', universe: 'Marvel' }),
+  Object.freeze({ id: 'captain', name: 'Captain America', art: 'captain', universe: 'Marvel' }),
+  Object.freeze({ id: 'wolverine', name: 'Wolverine', art: 'wolverine', universe: 'X-Men' }),
+  Object.freeze({ id: 'cyclops', name: 'Cyclops', art: 'cyclops', universe: 'X-Men' }),
+  Object.freeze({ id: 'storm', name: 'Storm', art: 'storm', universe: 'X-Men' }),
+  Object.freeze({ id: 'naruto', name: 'Naruto Uzumaki', art: 'naruto', universe: 'Naruto' }),
+  Object.freeze({ id: 'sasuke', name: 'Sasuke Uchiha', art: 'sasuke', universe: 'Naruto' }),
+  Object.freeze({ id: 'kakashi', name: 'Kakashi Hatake', art: 'kakashi', universe: 'Naruto' }),
+  Object.freeze({ id: 'goku', name: 'Goku', art: 'goku', universe: 'Dragon Ball' }),
+  Object.freeze({ id: 'vegeta', name: 'Vegeta', art: 'vegeta', universe: 'Dragon Ball' }),
+  Object.freeze({ id: 'ben10', name: 'Ben Tennyson', art: 'ben10', universe: 'Ben 10' }),
 ]);
 
 export const CHAMPION_BY_ID = Object.freeze(

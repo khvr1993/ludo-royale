@@ -86,6 +86,7 @@ export function normalizePlayers(players) {
   const seats = COLORS.map((color) => ({
     color,
     name: DEFAULT_NAMES[color],
+    champion: null,
     type: 'off',
     active: false,
     tokens: Array(TOKENS_PER_PLAYER).fill(YARD_POS),
@@ -119,6 +120,9 @@ export function normalizePlayers(players) {
       if (entry && typeof entry === 'object' && entry.name !== undefined) {
         seat.name = cleanName(entry.name, DEFAULT_NAMES[seat.color]);
       }
+      if (entry && typeof entry === 'object' && typeof entry.champion === 'string') {
+        seat.champion = entry.champion.slice(0, 32);
+      }
     }
   } else if (typeof players === 'object') {
     for (const [key, entry] of Object.entries(players)) {
@@ -128,6 +132,9 @@ export function normalizePlayers(players) {
       seats[index].type = normalizeType(entry);
       if (entry && typeof entry === 'object' && entry.name !== undefined) {
         seats[index].name = cleanName(entry.name, DEFAULT_NAMES[color]);
+      }
+      if (entry && typeof entry === 'object' && typeof entry.champion === 'string') {
+        seats[index].champion = entry.champion.slice(0, 32);
       }
     }
   } else {
@@ -293,6 +300,7 @@ function restoreState(saved) {
     return {
       color,
       name: cleanName(raw.name, DEFAULT_NAMES[color]),
+      champion: typeof raw.champion === 'string' ? raw.champion.slice(0, 32) : null,
       type,
       active,
       tokens,
