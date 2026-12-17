@@ -276,6 +276,39 @@ html[data-theme="light"] .bg-stars { opacity: 0; }
 .icon-btn[aria-pressed="false"] .ic-on { display: none; }
 .icon-btn[aria-pressed="false"] .ic-off { display: block; }
 .icon-btn[hidden] { display: none; }
+
+/* Update available: floating pill above every screen/overlay */
+.update-btn {
+  position: fixed; right: calc(16px + var(--safe-right)); bottom: calc(18px + var(--safe-bottom));
+  z-index: 85; display: inline-flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 18px 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255, 240, 200, 0.55);
+  background: linear-gradient(180deg, #fff4d2 0%, #f7d182 22%, #e4a740 58%, #bb7a20 100%);
+  color: #2b1502; font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+  box-shadow:
+    0 3px 0 #6c4212,
+    0 14px 26px -10px rgba(0, 0, 0, 0.65),
+    0 0 26px -6px rgba(242, 198, 109, 0.65),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.8);
+  animation: updateIn 0.3s ease-out both, updatePulse calc(1.9s * var(--speed)) ease-in-out infinite alternate;
+  touch-action: manipulation;
+}
+.update-btn svg {
+  width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor;
+  stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+.update-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.update-btn:active { transform: translateY(2px); }
+.update-btn:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.update-btn:disabled { cursor: default; opacity: 0.85; }
+.update-btn.is-updating svg { animation: updateSpin 0.8s linear infinite; }
+@keyframes updateIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes updatePulse {
+  from { box-shadow: 0 3px 0 #6c4212, 0 14px 26px -10px rgba(0, 0, 0, 0.65), 0 0 18px -8px rgba(242, 198, 109, 0.5), inset 0 1.5px 0 rgba(255, 255, 255, 0.8); }
+  to { box-shadow: 0 3px 0 #6c4212, 0 14px 26px -10px rgba(0, 0, 0, 0.65), 0 0 32px -4px rgba(255, 214, 120, 0.9), inset 0 1.5px 0 rgba(255, 255, 255, 0.9); }
+}
+@keyframes updateSpin { to { transform: rotate(360deg); } }
 .theme-btn .ic-moon { display: none; }
 .theme-btn .ic-sun { display: block; }
 html[data-theme="light"] .theme-btn .ic-sun { display: none; }
@@ -486,6 +519,13 @@ html[data-theme="light"] .theme-btn .ic-moon { display: block; }
 .yard.is-active .yard-glow-inner { opacity: 1; }
 @keyframes yardGlow {
   from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+html[data-theme="light"] .yard.is-active .yard-glow {
+  animation-name: yardGlowLight;
+}
+@keyframes yardGlowLight {
+  from { opacity: 0.72; }
   to { opacity: 1; }
 }
 
@@ -1042,9 +1082,10 @@ html[data-theme="light"] .theme-btn .ic-moon { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .bg-aurora, .bg-stars, .pcard.active::before, .btn-roll.is-ready,
   .wedge.won .wedge-glow, .victory-portrait, .victory-card, .overlay, .log li:first-child,
-  .kill-pop-card, .kill-pop-ring, .board-frame.is-hit {
+  .kill-pop-card, .kill-pop-ring, .board-frame.is-hit, .update-btn {
     animation: none !important;
   }
+  .update-btn.is-updating svg { animation: none !important; }
   .confetti { display: none; }
   /* Gameplay motion (pawn hops, die shake, home glow) stays visible. */
   .token-fx, .btn-roll, .icon-btn, .chip { transition: none; }

@@ -89,6 +89,7 @@ const els = {
   btnSound: $('#btnSound'),
   btnInstall: $('#btnInstall'),
   btnNew: $('#btnNew'),
+  btnUpdate: $('#btnUpdate'),
 };
 
 /* ------------------------------------------------------------------ */
@@ -970,6 +971,114 @@ function toggleTheme() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Service worker + app updates                                        */
+/* ------------------------------------------------------------------ */
+
+let swRegistration = null;
+let updateRequested = false;
+let updateReloadTimer = 0;
+
+function showUpdateButton() {
+  if (!els.btnUpdate || !els.btnUpdate.hidden) return;
+  els.btnUpdate.hidden = false;
+  announce('Update available. Select the update button to refresh the app.');
+}
+
+function requestAppUpdate() {
+  if (updateRequested) return;
+  updateRequested = true;
+  audio.unlock();
+  audio.click();
+  if (els.btnUpdate) {
+    els.btnUpdate.disabled = true;
+    els.btnUpdate.classList.add('is-updating');
+    const label = els.btnUpdate.querySelector('span');
+    if (label) label.textContent = 'Updating…';
+  }
+
+  const reg = swRegistration;
+  const reload = () => {
+    clearTimeout(updateReloadTimer);
+    window.location.reload();
+  };
+  if (!reg) { reload(); return; }
+
+  if (reg.waiting) {
+    try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch { reload(); }
+    // Fallback if the worker message is missed.
+    updateReloadTimer = setTimeout(reload, 2500);
+    return;
+  }
+  if (reg.installing) {
+    const worker = reg.installing;
+    worker.addEventListener('statechange', () => {
+      if (worker.state === 'installed') {
+        try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch { reload(); }
+      } else if (worker.state === 'activated') {
+        reload();
+      }
+    });
+    updateReloadTimer = setTimeout(reload, 4000);
+    return;
+  }
+  // The updated worker already controls the page — a plain reload is enough.
+  reload();
+}
+
+function setupServiceWorker() {
+  if (!('serviceWorker' in navigator) || !els.btnUpdate) return;
+  const secure = location.protocol === 'https:'
+    || location.hostname === 'localhost'
+    || location.hostname === '127.0.0.1'
+    || location.hostname === '[::1]';
+  if (!secure) return;
+
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (updateRequested) {
+      clearTimeout(updateReloadTimer);
+      window.location.reload();
+      return;
+    }
+    if (hadController) showUpdateButton();
+  });
+
+  const watchWorker = (worker) => {
+    if (!worker) return;
+    const check = () => {
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdateButton();
+    };
+    check();
+    worker.addEventListener('statechange', check);
+  };
+
+  const checkForUpdate = (reg) => {
+    if (!reg) return;
+    if (reg.waiting && navigator.serviceWorker.controller) showUpdateButton();
+    reg.update().catch(() => { /* offline / rate-limited */ });
+  };
+
+  const register = async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      swRegistration = reg;
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdateButton();
+      watchWorker(reg.installing);
+      watchWorker(reg.waiting);
+      reg.addEventListener('updatefound', () => watchWorker(reg.installing));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkForUpdate(reg);
+      });
+      window.addEventListener('online', () => checkForUpdate(reg));
+      setInterval(() => { if (!document.hidden) checkForUpdate(reg); }, 30 * 60 * 1000);
+    } catch { /* offline support is optional */ }
+  };
+
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register, { once: true });
+}
+
+/* ------------------------------------------------------------------ */
 /* Input wiring                                                        */
 /* ------------------------------------------------------------------ */
 
@@ -1090,6 +1199,7 @@ function bindEvents() {
   els.btnNew.addEventListener('click', () => { audio.unlock(); audio.click(); openSetup(); });
   els.btnSpeed.addEventListener('click', () => { audio.unlock(); toggleSpeed(); });
   els.btnSound.addEventListener('click', () => toggleSound());
+  if (els.btnUpdate) els.btnUpdate.addEventListener('click', requestAppUpdate);
   for (const btn of els.themeBtns) {
     btn.addEventListener('click', () => {
       audio.unlock();
@@ -1213,6 +1323,7 @@ function init() {
   updateHud();
   updateRollButton();
   bindEvents();
+  setupServiceWorker();
 
   // Small test/automation hook (used by the headless smoke test).
   window.__ludo = {

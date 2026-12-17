@@ -2,7 +2,7 @@
 // Strategy: precache the app shell; same-origin GET is cache-first with a
 // background revalidate; navigations fall back to the cached index.html.
 
-const CACHE_NAME = 'ludo-royale-v7';
+const CACHE_NAME = 'ludo-royale-v8';
 const INDEX_URL = './index.html';
 
 const PRECACHE = [
@@ -60,9 +60,14 @@ function offlineResponse() {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
-      .then(() => self.skipWaiting()),
+      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' })))),
   );
+});
+
+// The page shows an "Update available" button once a new worker is waiting;
+// clicking it asks that worker to take over so the page can reload fresh.
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

@@ -118,6 +118,7 @@ const BOARD_PALETTES = Object.freeze({
     gateInner: 'rgba(40,28,15,0.5)',
     dropColor: '#3b2a12',
     dropOpacity: '0.3',
+    vividHomeGlow: true,
     tones: {
       red: { light: '#f2c9c5', main: '#dfa19c', dark: '#b8746f', deep: '#7a4a46', pale: '#fbe9e6' },
       green: { light: '#c9e5d9', main: '#a3cfbe', dark: '#6d9f8c', deep: '#3f6657', pale: '#eaf5f0' },
@@ -379,8 +380,11 @@ function yardMarkup(color, p) {
   s += `<circle cx="${f(pt.x)}" cy="${f(pt.y)}" r=".99" fill="none" stroke="${p.portraitRing}" stroke-width=".035"/>`;
   s += `<g class="yard-portrait" data-portrait="${color}" data-art="${color}">${characterMarkup(color, `yard-${color}`, `x="${f(pt.x - 0.92)}" y="${f(pt.y - 0.92)}" width="1.84" height="1.84"`)}</g>`;
   // Active-turn home highlight: a pulsing ring around the whole yard plate.
-  s += `<rect class="yard-glow" x="${f(plate.x - 0.14)}" y="${f(plate.y - 0.14)}" width="${f(plate.w + 0.28)}" height="${f(plate.h + 0.28)}" rx="${f(plate.rx + 0.14)}" fill="none" stroke="${m.pale}" stroke-width=".16" filter="url(#fGlow)" pointer-events="none"/>`;
-  s += `<rect class="yard-glow-inner" x="${f(plate.x - 0.02)}" y="${f(plate.y - 0.02)}" width="${f(plate.w + 0.04)}" height="${f(plate.h + 0.04)}" rx="${f(plate.rx + 0.02)}" fill="none" stroke="${m.light}" stroke-width=".07" pointer-events="none"/>`;
+  // Light boards use the vivid player colours so the ring stays bright against pale yards.
+  const glowOuter = p.vividHomeGlow ? meta.main : m.pale;
+  const glowInner = p.vividHomeGlow ? meta.light : m.light;
+  s += `<rect class="yard-glow" x="${f(plate.x - 0.14)}" y="${f(plate.y - 0.14)}" width="${f(plate.w + 0.28)}" height="${f(plate.h + 0.28)}" rx="${f(plate.rx + 0.14)}" fill="none" stroke="${glowOuter}" stroke-width="${p.vividHomeGlow ? '.2' : '.16'}" filter="url(#fGlow)" pointer-events="none"/>`;
+  s += `<rect class="yard-glow-inner" x="${f(plate.x - 0.02)}" y="${f(plate.y - 0.02)}" width="${f(plate.w + 0.04)}" height="${f(plate.h + 0.04)}" rx="${f(plate.rx + 0.02)}" fill="none" stroke="${glowInner}" stroke-width="${p.vividHomeGlow ? '.1' : '.07'}" pointer-events="none"/>`;
   for (const [ox, oy] of [[0.84, -0.84], [-0.84, -0.84], [0.84, 0.84], [-0.84, 0.84]]) {
     s += `<circle cx="${f(pt.x + ox)}" cy="${f(pt.y + oy)}" r=".095" fill="${m.light}" stroke="#3a2408" stroke-width=".04"/>`;
     s += `<circle cx="${f(pt.x + ox - 0.03)}" cy="${f(pt.y + oy - 0.03)}" r=".03" fill="#fff" opacity=".85"/>`;

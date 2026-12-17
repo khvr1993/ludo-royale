@@ -168,24 +168,16 @@
     </div>
   </section>
 
+  <button id="btnUpdate" class="update-btn" type="button" aria-label="Update available — click to refresh the app" title="Update available — click to refresh" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5V10h-5.5"/></svg>
+    <span>Update available</span>
+  </button>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="srLive" class="sr-only" aria-live="polite"></div>
 
   <noscript>
     <div class="noscript">Ludo Royale needs JavaScript to run. Please enable it and reload.</div>
   </noscript>
-
-  <script>
-    // Service worker: relative URL + relative scope so the app works from any
-    // sub-path (e.g. https://user.github.io/ludo-royale/). Only in secure contexts.
-    (function () {
-      if (!('serviceWorker' in navigator)) return;
-      var secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.hostname === '[::1]';
-      if (!secure) return;
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () { /* offline support is optional */ });
-      });
-    })();
-  </script>
 </body>
 </html>
