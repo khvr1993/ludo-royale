@@ -26,6 +26,112 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const f = (n) => String(Math.round(n * 1000) / 1000);
 
 /* ------------------------------------------------------------------ */
+/* Board palettes (dark lacquer / light parchment) — kept muted so     */
+/* pawns and highlights stay the focus of the board.                   */
+/* ------------------------------------------------------------------ */
+
+const BOARD_PALETTES = Object.freeze({
+  dark: {
+    felt: ['#242c46', '#12182b', '#070a13'],
+    vignette: 'rgba(0,0,0,0.55)',
+    patternStroke: 'rgba(255,255,255,0.04)',
+    patternDot: 'rgba(255,255,255,0.055)',
+    cross: ['#1f2842', '#131a2e', '#0b1020'],
+    crossEdge: 'rgba(240,205,130,0.28)',
+    cellStroke: 'rgba(5,7,16,0.6)',
+    cellShadow: 'rgba(0,0,0,0.16)',
+    safeMedallion: 'rgba(42,22,6,0.28)',
+    gold: ['#fff4c8', '#f4c96a', '#c68c2e', '#f0c060', '#8a5a16'],
+    goldRad: ['#fffbe2', '#f7d277', '#cf9532', '#8a5814'],
+    medal: ['#5e3d1c', '#2a180a', '#110803'],
+    yardPatternLight: 'rgba(255,255,255,0.085)',
+    yardPatternDark: 'rgba(0,0,0,0.13)',
+    yardShade: 'rgba(0,0,0,0.52)',
+    yardShadow: 'rgba(0,0,0,0.58)',
+    yardPlinthEdge: 'rgba(0,0,0,0.5)',
+    yardStroke: 'rgba(0,0,0,0.35)',
+    yardGloss: 'rgba(255,255,255,0.22)',
+    innerLight: 'rgba(255,228,165,0.45)',
+    innerDark: 'rgba(0,0,0,0.3)',
+    portraitShadow: 'rgba(0,0,0,0.5)',
+    portraitBg: '#0a0d1a',
+    portraitRing: 'rgba(255,236,185,0.6)',
+    banner: ['#33241a', '#1a110b', '#0b0705'],
+    bannerShadow: 'rgba(0,0,0,0.45)',
+    socketShadow: 'rgba(0,0,0,0.38)',
+    socketBg: 'rgba(8,10,20,0.5)',
+    socketStroke: 'rgba(255,236,190,0.42)',
+    socketInner: 'rgba(0,0,0,0.45)',
+    socketArc: 'rgba(255,255,255,0.25)',
+    crestShadow: 'rgba(0,0,0,0.5)',
+    centerRing: 'rgba(0,0,0,0.28)',
+    outerBorder: 'rgba(255,228,165,0.22)',
+    wedgeEdge: 'rgba(255,228,165,0.6)',
+    crestRing: 'rgba(255,232,175,0.4)',
+    gateInner: 'rgba(6,9,19,0.52)',
+    dropColor: '#000',
+    dropOpacity: '0.6',
+    tones: {
+      red: { light: '#d47a7a', main: '#b3595c', dark: '#5b2a2e', deep: '#2a1315', pale: '#f0d3d1' },
+      green: { light: '#9cd1ba', main: '#4f987c', dark: '#274d41', deep: '#11231d', pale: '#d9ebe3' },
+      yellow: { light: '#e7cf9d', main: '#c29a4d', dark: '#6a532b', deep: '#302512', pale: '#f3e8d0' },
+      blue: { light: '#a8c2e4', main: '#5d83ba', dark: '#2c3f61', deep: '#131c2e', pale: '#dfe8f4' },
+    },
+  },
+  light: {
+    felt: ['#f8f0df', '#ecdfc4', '#dccaa8'],
+    vignette: 'rgba(95,65,25,0.18)',
+    patternStroke: 'rgba(120,84,30,0.06)',
+    patternDot: 'rgba(120,84,30,0.08)',
+    cross: ['#efe3c8', '#e2d2b1', '#d0bc96'],
+    crossEdge: 'rgba(120,84,30,0.32)',
+    cellStroke: 'rgba(92,62,24,0.35)',
+    cellShadow: 'rgba(92,62,24,0.14)',
+    safeMedallion: 'rgba(255,255,255,0.55)',
+    gold: ['#fff4c8', '#f4c96a', '#c68c2e', '#f0c060', '#8a5a16'],
+    goldRad: ['#fffbe2', '#f7d277', '#cf9532', '#8a5814'],
+    medal: ['#5e3d1c', '#2a180a', '#110803'],
+    yardPatternLight: 'rgba(255,255,255,0.5)',
+    yardPatternDark: 'rgba(110,80,30,0.08)',
+    yardShade: 'rgba(70,45,15,0.18)',
+    yardShadow: 'rgba(78,52,20,0.28)',
+    yardPlinthEdge: 'rgba(70,45,15,0.32)',
+    yardStroke: 'rgba(70,45,15,0.28)',
+    yardGloss: 'rgba(255,255,255,0.55)',
+    innerLight: 'rgba(255,255,255,0.65)',
+    innerDark: 'rgba(90,60,20,0.2)',
+    portraitShadow: 'rgba(70,45,15,0.3)',
+    portraitBg: '#1d2130',
+    portraitRing: 'rgba(255,245,220,0.75)',
+    banner: ['#4a3521', '#2e2014', '#1b120a'],
+    bannerShadow: 'rgba(70,45,15,0.28)',
+    socketShadow: 'rgba(70,45,15,0.2)',
+    socketBg: 'rgba(255,255,255,0.4)',
+    socketStroke: 'rgba(90,60,25,0.45)',
+    socketInner: 'rgba(90,60,20,0.25)',
+    socketArc: 'rgba(255,255,255,0.5)',
+    crestShadow: 'rgba(70,45,15,0.35)',
+    centerRing: 'rgba(90,60,20,0.22)',
+    outerBorder: 'rgba(120,84,30,0.35)',
+    wedgeEdge: 'rgba(255,255,255,0.65)',
+    crestRing: 'rgba(255,245,215,0.55)',
+    gateInner: 'rgba(40,28,15,0.5)',
+    dropColor: '#3b2a12',
+    dropOpacity: '0.3',
+    tones: {
+      red: { light: '#f2c9c5', main: '#dfa19c', dark: '#b8746f', deep: '#7a4a46', pale: '#fbe9e6' },
+      green: { light: '#c9e5d9', main: '#a3cfbe', dark: '#6d9f8c', deep: '#3f6657', pale: '#eaf5f0' },
+      yellow: { light: '#f3e2be', main: '#e6c98f', dark: '#b08f53', deep: '#6d5630', pale: '#fbf2dd' },
+      blue: { light: '#cfdff3', main: '#a9c2e0', dark: '#7390b5', deep: '#3f5778', pale: '#eaf2fb' },
+    },
+  },
+});
+
+function paletteFor(theme) {
+  return BOARD_PALETTES[theme] || BOARD_PALETTES.dark;
+}
+
+/* ------------------------------------------------------------------ */
 /* Small shape helpers                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -126,42 +232,43 @@ export function characterMarkup(color, uid = 'a', attrs = '') {
 /* Board <defs>                                                        */
 /* ------------------------------------------------------------------ */
 
-function colorDefs(c) {
+function colorDefs(c, p) {
   const m = PLAYER_META[c];
+  const t = p.tones[c];
   return `
-  <linearGradient id="tile-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.light}"/><stop offset=".42" stop-color="${m.main}"/><stop offset="1" stop-color="${m.dark}"/></linearGradient>
-  <linearGradient id="tile-${c}-hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.pale}"/><stop offset=".4" stop-color="${m.light}"/><stop offset="1" stop-color="${m.main}"/></linearGradient>
-  <linearGradient id="lane-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.pale}"/><stop offset=".28" stop-color="${m.light}"/><stop offset=".8" stop-color="${m.main}"/><stop offset="1" stop-color="${m.dark}"/></linearGradient>
-  <linearGradient id="wedge-${c}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.light}"/><stop offset=".5" stop-color="${m.main}"/><stop offset="1" stop-color="${m.dark}"/></linearGradient>
-  <radialGradient id="plate-${c}" cx=".34" cy=".26" r=".95"><stop offset="0" stop-color="${m.light}"/><stop offset=".36" stop-color="${m.main}"/><stop offset=".78" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.deep}"/></radialGradient>
+  <linearGradient id="tile-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.light}"/><stop offset=".42" stop-color="${t.main}"/><stop offset="1" stop-color="${t.dark}"/></linearGradient>
+  <linearGradient id="tile-${c}-hi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.pale}"/><stop offset=".4" stop-color="${t.light}"/><stop offset="1" stop-color="${t.main}"/></linearGradient>
+  <linearGradient id="lane-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.pale}"/><stop offset=".28" stop-color="${t.light}"/><stop offset=".8" stop-color="${t.main}"/><stop offset="1" stop-color="${t.dark}"/></linearGradient>
+  <linearGradient id="wedge-${c}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.light}"/><stop offset=".5" stop-color="${t.main}"/><stop offset="1" stop-color="${t.dark}"/></linearGradient>
+  <radialGradient id="plate-${c}" cx=".34" cy=".26" r=".95"><stop offset="0" stop-color="${t.light}"/><stop offset=".36" stop-color="${t.main}"/><stop offset=".78" stop-color="${t.dark}"/><stop offset="1" stop-color="${t.deep}"/></radialGradient>
   <radialGradient id="pawn-${c}" cx=".34" cy=".22" r=".92"><stop offset="0" stop-color="#ffffff"/><stop offset=".15" stop-color="${m.light}"/><stop offset=".52" stop-color="${m.main}"/><stop offset="1" stop-color="${m.dark}"/></radialGradient>
   <linearGradient id="pawn-${c}-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m.main}"/><stop offset=".55" stop-color="${m.dark}"/><stop offset="1" stop-color="${m.deep}"/></linearGradient>
   <radialGradient id="halo-${c}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${m.glow}"/><stop offset=".6" stop-color="${m.glow}" stop-opacity=".45"/><stop offset="1" stop-color="${m.glow}" stop-opacity="0"/></radialGradient>`;
 }
 
-function boardDefs() {
+function boardDefs(p) {
   return `
-  <radialGradient id="bgFelt" cx=".5" cy=".42" r=".82"><stop offset="0" stop-color="#283354"/><stop offset=".55" stop-color="#131b32"/><stop offset="1" stop-color="#070a15"/></radialGradient>
-  <radialGradient id="feltVig" cx=".5" cy=".5" r=".74"><stop offset=".58" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+  <radialGradient id="bgFelt" cx=".5" cy=".42" r=".82"><stop offset="0" stop-color="${p.felt[0]}"/><stop offset=".55" stop-color="${p.felt[1]}"/><stop offset="1" stop-color="${p.felt[2]}"/></radialGradient>
+  <radialGradient id="feltVig" cx=".5" cy=".5" r=".74"><stop offset=".58" stop-color="${p.vignette}" stop-opacity="0"/><stop offset="1" stop-color="${p.vignette}" stop-opacity="1"/></radialGradient>
   <pattern id="feltPattern" width=".8" height=".8" patternUnits="userSpaceOnUse">
-    <path d="M.4 0 L.8 .4 L.4 .8 L0 .4 Z" fill="none" stroke="#fff" stroke-opacity=".04" stroke-width=".03"/>
-    <circle cx=".4" cy=".4" r=".045" fill="#fff" fill-opacity=".055"/>
+    <path d="M.4 0 L.8 .4 L.4 .8 L0 .4 Z" fill="none" stroke="${p.patternStroke}" stroke-width=".03"/>
+    <circle cx=".4" cy=".4" r=".045" fill="${p.patternDot}"/>
   </pattern>
-  <linearGradient id="crossBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232e4e"/><stop offset=".5" stop-color="#151d36"/><stop offset="1" stop-color="#0c1223"/></linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c8"/><stop offset=".26" stop-color="#f4c96a"/><stop offset=".55" stop-color="#c68c2e"/><stop offset=".78" stop-color="#f0c060"/><stop offset="1" stop-color="#8a5a16"/></linearGradient>
-  <radialGradient id="goldRad" cx=".38" cy=".3" r=".82"><stop offset="0" stop-color="#fffbe2"/><stop offset=".35" stop-color="#f7d277"/><stop offset=".75" stop-color="#cf9532"/><stop offset="1" stop-color="#8a5814"/></radialGradient>
-  <radialGradient id="medal" cx=".36" cy=".3" r=".86"><stop offset="0" stop-color="#5e3d1c"/><stop offset=".6" stop-color="#2a180a"/><stop offset="1" stop-color="#110803"/></radialGradient>
+  <linearGradient id="crossBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.cross[0]}"/><stop offset=".5" stop-color="${p.cross[1]}"/><stop offset="1" stop-color="${p.cross[2]}"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.gold[0]}"/><stop offset=".26" stop-color="${p.gold[1]}"/><stop offset=".55" stop-color="${p.gold[2]}"/><stop offset=".78" stop-color="${p.gold[3]}"/><stop offset="1" stop-color="${p.gold[4]}"/></linearGradient>
+  <radialGradient id="goldRad" cx=".38" cy=".3" r=".82"><stop offset="0" stop-color="${p.goldRad[0]}"/><stop offset=".35" stop-color="${p.goldRad[1]}"/><stop offset=".75" stop-color="${p.goldRad[2]}"/><stop offset="1" stop-color="${p.goldRad[3]}"/></radialGradient>
+  <radialGradient id="medal" cx=".36" cy=".3" r=".86"><stop offset="0" stop-color="${p.medal[0]}"/><stop offset=".6" stop-color="${p.medal[1]}"/><stop offset="1" stop-color="${p.medal[2]}"/></radialGradient>
   <pattern id="yardPattern" width=".36" height=".36" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-    <path d="M0 .18 H.36" stroke="#fff" stroke-opacity=".085" stroke-width=".035"/>
-    <path d="M.18 0 V.36" stroke="#000" stroke-opacity=".13" stroke-width=".03"/>
+    <path d="M0 .18 H.36" stroke="${p.yardPatternLight}" stroke-width=".035"/>
+    <path d="M.18 0 V.36" stroke="${p.yardPatternDark}" stroke-width=".03"/>
   </pattern>
-  <radialGradient id="plateShade" cx=".5" cy=".46" r=".76"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".52"/></radialGradient>
-  <linearGradient id="bannerGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33241a"/><stop offset=".5" stop-color="#1a110b"/><stop offset="1" stop-color="#0b0705"/></linearGradient>
+  <radialGradient id="plateShade" cx=".5" cy=".46" r=".76"><stop offset=".5" stop-color="${p.yardShade}" stop-opacity="0"/><stop offset="1" stop-color="${p.yardShade}" stop-opacity="1"/></radialGradient>
+  <linearGradient id="bannerGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.banner[0]}"/><stop offset=".5" stop-color="${p.banner[1]}"/><stop offset="1" stop-color="${p.banner[2]}"/></linearGradient>
   <radialGradient id="portalGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8" stop-opacity=".9"/><stop offset=".5" stop-color="#f0c060" stop-opacity=".35"/><stop offset="1" stop-color="#f0c060" stop-opacity="0"/></radialGradient>
   <filter id="fGlow" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation=".09" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="fSoft" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy=".07" stdDeviation=".075" flood-color="#000" flood-opacity=".6"/></filter>
+  <filter id="fSoft" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="0" dy=".07" stdDeviation=".075" flood-color="${p.dropColor}" flood-opacity="${p.dropOpacity}"/></filter>
   <filter id="fStar" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation=".05" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  ${COLORS.map(colorDefs).join('')}`;
+  ${COLORS.map((c) => colorDefs(c, p)).join('')}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -177,7 +284,7 @@ const WEDGES = {
 
 const RING_COLOR = COLORS.flatMap((color) => Array(13).fill(color));
 
-function ringCellMarkup(i) {
+function ringCellMarkup(i, p) {
   const [row, col] = RING[i];
   const color = RING_COLOR[i];
   const isStart = STARTS[color] === i;
@@ -185,16 +292,16 @@ function ringCellMarkup(i) {
   const x = col + 0.07;
   const y = row + 0.07;
   let s = `<g class="cell cell-${color}${isStart ? ' is-start' : ''}${isSafe ? ' is-safe' : ''}">`;
-  s += `<rect x="${f(x)}" y="${f(y)}" width=".86" height=".86" rx=".2" fill="url(#tile-${color}${isStart ? '-hi' : ''})" stroke="rgba(5,7,16,.6)" stroke-width=".04"/>`;
+  s += `<rect x="${f(x)}" y="${f(y)}" width=".86" height=".86" rx=".2" fill="url(#tile-${color}${isStart ? '-hi' : ''})" stroke="${p.cellStroke}" stroke-width=".04"/>`;
   s += `<rect x="${f(x + 0.055)}" y="${f(y + 0.045)}" width=".75" height=".31" rx=".13" fill="#fff" opacity="${isSafe ? 0.26 : 0.17}"/>`;
-  s += `<rect x="${f(x + 0.1)}" y="${f(y + 0.68)}" width=".66" height=".11" rx=".055" fill="#000" opacity=".16"/>`;
+  s += `<rect x="${f(x + 0.1)}" y="${f(y + 0.68)}" width=".66" height=".11" rx=".055" fill="${p.cellShadow}"/>`;
   if (!isSafe) {
     s += `<path d="M${f(col + 0.18)} ${f(row + 0.66)} L${f(col + 0.66)} ${f(row + 0.18)}" stroke="#fff" stroke-width=".05" opacity=".22" stroke-linecap="round"/>`;
     s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.56)}" r=".06" fill="#fff" opacity=".3"/>`;
   }
   if (isSafe) {
     // Gold star medallion: reserved strictly for the eight safe ring cells.
-    s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".3" fill="#2a1606" opacity=".28"/>`;
+    s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".3" fill="${p.safeMedallion}"/>`;
     s += `<path class="safe-star" data-ring="${i}" d="${starPath(col + 0.5, row + 0.5, isStart ? 0.29 : 0.26, isStart ? 0.125 : 0.11)}" fill="url(#goldRad)" stroke="#7a4b12" stroke-width=".028" stroke-linejoin="round" filter="url(#fGlow)"/>`;
     s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".055" fill="#fffbe6" opacity=".95"/>`;
     s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".16" fill="none" stroke="#fff3c8" stroke-width=".025" opacity=".55"/>`;
@@ -203,8 +310,8 @@ function ringCellMarkup(i) {
   return s;
 }
 
-function homeColumnMarkup(color) {
-  const meta = PLAYER_META[color];
+function homeColumnMarkup(color, p) {
+  const tones = p.tones[color];
   // The final home cell carries a "home gate" emblem: a colour-matched medallion
   // with a gold chevron pointing at the centre crest (the direction of travel
   // home) and a jewel at its tail. It is deliberately NOT a star — gold stars
@@ -218,23 +325,23 @@ function homeColumnMarkup(color) {
     const y = row + 0.06;
     const last = k === 4;
     let s = `<g class="cell lane lane-${color}${last ? ' is-gate' : ''}">`;
-    s += `<rect x="${f(x)}" y="${f(y)}" width=".88" height=".88" rx=".2" fill="url(#lane-${color})" stroke="rgba(5,7,16,.6)" stroke-width=".04"/>`;
+    s += `<rect x="${f(x)}" y="${f(y)}" width=".88" height=".88" rx=".2" fill="url(#lane-${color})" stroke="${p.cellStroke}" stroke-width=".04"/>`;
     s += `<rect x="${f(x + 0.06)}" y="${f(y + 0.05)}" width=".76" height=".3" rx=".13" fill="#fff" opacity=".22"/>`;
     if (last) {
       s += `<g class="home-gate" data-gate="${color}">`;
       s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".38" fill="url(#portalGlow)" opacity=".7"/>`;
-      s += `<circle cx="${f(gx)}" cy="${f(gy + 0.025)}" r=".31" fill="#000" opacity=".45"/>`;
+      s += `<circle cx="${f(gx)}" cy="${f(gy + 0.025)}" r=".31" fill="${p.crestShadow}" opacity=".7"/>`;
       s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".3" fill="url(#plate-${color})" stroke="url(#goldRad)" stroke-width=".06"/>`;
       s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".3" fill="url(#plateShade)"/>`;
-      s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".235" fill="rgba(6,9,19,.52)" stroke="${meta.pale}" stroke-opacity=".5" stroke-width=".026"/>`;
+      s += `<circle cx="${f(gx)}" cy="${f(gy)}" r=".235" fill="${p.gateInner}" stroke="${tones.pale}" stroke-opacity=".5" stroke-width=".026"/>`;
       s += `<g transform="translate(${f(gx)} ${f(gy)}) rotate(${gateAngle})">`;
       s += `<path class="gate-chevron" d="M-.15 -.17 L.08 0 L-.15 .17 L-.065 .17 L.165 0 L-.065 -.17 Z" fill="url(#goldRad)" stroke="#5a3a10" stroke-width=".022" stroke-linejoin="round"/>`;
-      s += `<circle cx="-.205" cy="0" r=".055" fill="${meta.pale}" stroke="${meta.deep}" stroke-width=".028"/>`;
+      s += `<circle cx="-.205" cy="0" r=".055" fill="${tones.pale}" stroke="${tones.deep}" stroke-width=".028"/>`;
       s += '<circle cx="-.22" cy="-.018" r=".02" fill="#fff" opacity=".9"/>';
       s += '</g>';
       s += '</g>';
     } else {
-      s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".1" fill="${meta.deep}" opacity=".35"/>`;
+      s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".1" fill="${tones.deep}" opacity=".35"/>`;
       s += `<circle cx="${f(col + 0.5)}" cy="${f(row + 0.5)}" r=".1" fill="none" stroke="#fff" stroke-width=".03" opacity=".4"/>`;
     }
     s += '</g>';
@@ -242,61 +349,62 @@ function homeColumnMarkup(color) {
   }).join('');
 }
 
-function yardMarkup(color) {
-  const m = PLAYER_META[color];
+function yardMarkup(color, p) {
+  const meta = PLAYER_META[color];
+  const m = p.tones[color];
   const L = YARD_LAYOUT[color];
   const plate = L.plate;
   let s = `<g class="yard yard-${color}" data-yard="${color}">`;
   // Thick 3D plinth: drop shadow, extruded side wall, then the top plate.
-  s += `<rect x="${f(plate.x + 0.05)}" y="${f(plate.y + 0.26)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="#000" opacity=".62" filter="url(#fSoft)"/>`;
-  s += `<rect x="${f(plate.x)}" y="${f(plate.y + 0.15)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="${m.deep}" stroke="#000" stroke-opacity=".5" stroke-width=".04"/>`;
+  s += `<rect x="${f(plate.x + 0.05)}" y="${f(plate.y + 0.26)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="${p.yardShadow}" filter="url(#fSoft)"/>`;
+  s += `<rect x="${f(plate.x)}" y="${f(plate.y + 0.15)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="${m.deep}" stroke="${p.yardPlinthEdge}" stroke-width=".04"/>`;
   s += `<rect x="${f(plate.x)}" y="${f(plate.y + 0.09)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="${m.dark}"/>`;
-  s += `<rect x="${f(plate.x)}" y="${f(plate.y)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="url(#plate-${color})" stroke="#000" stroke-opacity=".35" stroke-width=".04"/>`;
+  s += `<rect x="${f(plate.x)}" y="${f(plate.y)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="url(#plate-${color})" stroke="${p.yardStroke}" stroke-width=".04"/>`;
   s += `<path d="M${f(plate.x + plate.rx)} ${f(plate.y + 0.07)} H${f(plate.x + plate.w - plate.rx)}" stroke="#fff" stroke-width=".08" stroke-linecap="round" opacity=".35"/>`;
   s += `<rect x="${f(plate.x)}" y="${f(plate.y)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="url(#yardPattern)"/>`;
   s += `<rect x="${f(plate.x)}" y="${f(plate.y)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="url(#plateShade)"/>`;
-  s += `<path d="M${f(plate.x + 0.6)} ${f(plate.y + 1.5)} C${f(plate.x + 0.95)} ${f(plate.y + 0.8)} ${f(plate.x + 1.9)} ${f(plate.y + 0.55)} ${f(plate.x + 3.2)} ${f(plate.y + 0.52)}" fill="none" stroke="#fff" stroke-width=".09" stroke-linecap="round" opacity=".22"/>`;
-  s += `<rect x="${f(plate.x + 0.2)}" y="${f(plate.y + 0.2)}" width="${f(plate.w - 0.4)}" height="${f(plate.h - 0.4)}" rx="${f(plate.rx - 0.16)}" fill="none" stroke="rgba(255,228,165,.45)" stroke-width=".035"/>`;
-  s += `<rect x="${f(plate.x + 0.29)}" y="${f(plate.y + 0.29)}" width="${f(plate.w - 0.58)}" height="${f(plate.h - 0.58)}" rx="${f(plate.rx - 0.24)}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".03"/>`;
+  s += `<path d="M${f(plate.x + 0.6)} ${f(plate.y + 1.5)} C${f(plate.x + 0.95)} ${f(plate.y + 0.8)} ${f(plate.x + 1.9)} ${f(plate.y + 0.55)} ${f(plate.x + 3.2)} ${f(plate.y + 0.52)}" fill="none" stroke="${p.yardGloss}" stroke-width=".09" stroke-linecap="round"/>`;
+  s += `<rect x="${f(plate.x + 0.2)}" y="${f(plate.y + 0.2)}" width="${f(plate.w - 0.4)}" height="${f(plate.h - 0.4)}" rx="${f(plate.rx - 0.16)}" fill="none" stroke="${p.innerLight}" stroke-width=".035"/>`;
+  s += `<rect x="${f(plate.x + 0.29)}" y="${f(plate.y + 0.29)}" width="${f(plate.w - 0.58)}" height="${f(plate.h - 0.58)}" rx="${f(plate.rx - 0.24)}" fill="none" stroke="${p.innerDark}" stroke-width=".03"/>`;
   // corner gems
   for (const [ox, oy] of [[0.78, 0.78], [4.22, 0.78], [0.78, 4.22], [4.22, 4.22]]) {
-    s += `<path d="${sparkPath(plate.x + ox, plate.y + oy, 0.13, 0.035)}" fill="${m.pale}" opacity=".5"/>`;
+    s += `<path d="${sparkPath(plate.x + ox, plate.y + oy, 0.13, 0.035)}" fill="${m.pale}" opacity=".55"/>`;
   }
   // portrait medallion
-  const p = L.portrait;
-  s += `<circle cx="${f(p.x)}" cy="${f(p.y + 0.07)}" r="1.24" fill="#000" opacity=".5"/>`;
-  s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.19" fill="url(#gold)"/>`;
-  s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.07" fill="${m.deep}"/>`;
-  s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.01" fill="#0a0d1a"/>`;
-  s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r=".99" fill="none" stroke="rgba(255,236,185,.6)" stroke-width=".035"/>`;
-  s += `<g class="yard-portrait" data-portrait="${color}" data-art="${color}">${characterMarkup(color, `yard-${color}`, `x="${f(p.x - 0.92)}" y="${f(p.y - 0.92)}" width="1.84" height="1.84"`)}</g>`;
+  const pt = L.portrait;
+  s += `<circle cx="${f(pt.x)}" cy="${f(pt.y + 0.07)}" r="1.24" fill="${p.portraitShadow}"/>`;
+  s += `<circle cx="${f(pt.x)}" cy="${f(pt.y)}" r="1.19" fill="url(#gold)"/>`;
+  s += `<circle cx="${f(pt.x)}" cy="${f(pt.y)}" r="1.07" fill="${m.deep}"/>`;
+  s += `<circle cx="${f(pt.x)}" cy="${f(pt.y)}" r="1.01" fill="${p.portraitBg}"/>`;
+  s += `<circle cx="${f(pt.x)}" cy="${f(pt.y)}" r=".99" fill="none" stroke="${p.portraitRing}" stroke-width=".035"/>`;
+  s += `<g class="yard-portrait" data-portrait="${color}" data-art="${color}">${characterMarkup(color, `yard-${color}`, `x="${f(pt.x - 0.92)}" y="${f(pt.y - 0.92)}" width="1.84" height="1.84"`)}</g>`;
   // Active-turn home highlight: a pulsing ring around the whole yard plate.
   s += `<rect class="yard-glow" x="${f(plate.x - 0.14)}" y="${f(plate.y - 0.14)}" width="${f(plate.w + 0.28)}" height="${f(plate.h + 0.28)}" rx="${f(plate.rx + 0.14)}" fill="none" stroke="${m.pale}" stroke-width=".16" filter="url(#fGlow)" pointer-events="none"/>`;
   s += `<rect class="yard-glow-inner" x="${f(plate.x - 0.02)}" y="${f(plate.y - 0.02)}" width="${f(plate.w + 0.04)}" height="${f(plate.h + 0.04)}" rx="${f(plate.rx + 0.02)}" fill="none" stroke="${m.light}" stroke-width=".07" pointer-events="none"/>`;
   for (const [ox, oy] of [[0.84, -0.84], [-0.84, -0.84], [0.84, 0.84], [-0.84, 0.84]]) {
-    s += `<circle cx="${f(p.x + ox)}" cy="${f(p.y + oy)}" r=".095" fill="${m.light}" stroke="#3a2408" stroke-width=".04"/>`;
-    s += `<circle cx="${f(p.x + ox - 0.03)}" cy="${f(p.y + oy - 0.03)}" r=".03" fill="#fff" opacity=".85"/>`;
+    s += `<circle cx="${f(pt.x + ox)}" cy="${f(pt.y + oy)}" r=".095" fill="${m.light}" stroke="#3a2408" stroke-width=".04"/>`;
+    s += `<circle cx="${f(pt.x + ox - 0.03)}" cy="${f(pt.y + oy - 0.03)}" r=".03" fill="#fff" opacity=".85"/>`;
   }
   // engraved name banner
   const b = L.banner;
-  s += `<rect x="${f(b.x - b.w / 2)}" y="${f(b.y - b.h / 2 + 0.05)}" width="${f(b.w)}" height="${f(b.h)}" rx="${f(b.h / 2)}" fill="#000" opacity=".45"/>`;
+  s += `<rect x="${f(b.x - b.w / 2)}" y="${f(b.y - b.h / 2 + 0.05)}" width="${f(b.w)}" height="${f(b.h)}" rx="${f(b.h / 2)}" fill="${p.bannerShadow}"/>`;
   s += `<rect x="${f(b.x - b.w / 2)}" y="${f(b.y - b.h / 2)}" width="${f(b.w)}" height="${f(b.h)}" rx="${f(b.h / 2)}" fill="url(#bannerGrad)" stroke="url(#gold)" stroke-width=".045"/>`;
   s += `<path d="M${f(b.x - b.w / 2 + 0.42)} ${f(b.y - b.h / 2 + 0.08)} H${f(b.x + b.w / 2 - 0.42)}" stroke="#fff" stroke-width=".03" opacity=".18" stroke-linecap="round"/>`;
   s += `<circle cx="${f(b.x - b.w / 2 + 0.3)}" cy="${f(b.y)}" r=".075" fill="${m.light}" stroke="#2a1806" stroke-width=".03"/>`;
   s += `<circle cx="${f(b.x + b.w / 2 - 0.3)}" cy="${f(b.y)}" r=".075" fill="${m.light}" stroke="#2a1806" stroke-width=".03"/>`;
-  s += `<text class="yard-name" data-yard-name="${color}" x="${f(b.x)}" y="${f(b.y + 0.015)}" text-anchor="middle" dominant-baseline="central" fill="${m.pale}" style="font-size:0.235px;font-weight:700;letter-spacing:0.055px">${m.character.toUpperCase()}</text>`;
+  s += `<text class="yard-name" data-yard-name="${color}" x="${f(b.x)}" y="${f(b.y + 0.015)}" text-anchor="middle" dominant-baseline="central" fill="${m.pale}" style="font-size:0.235px;font-weight:700;letter-spacing:0.055px">${meta.character.toUpperCase()}</text>`;
   // four token sockets
   for (const sock of L.sockets) {
-    s += `<circle cx="${f(sock.x)}" cy="${f(sock.y + 0.03)}" r="${f(sock.r + 0.06)}" fill="#000" opacity=".38"/>`;
-    s += `<circle cx="${f(sock.x)}" cy="${f(sock.y)}" r="${f(sock.r)}" fill="rgba(8,10,20,.5)" stroke="rgba(255,236,190,.42)" stroke-width=".045"/>`;
-    s += `<circle cx="${f(sock.x)}" cy="${f(sock.y)}" r="${f(sock.r - 0.07)}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".04"/>`;
-    s += `<path d="M${f(sock.x - sock.r * 0.62)} ${f(sock.y + 0.12 * sock.r)} A${f(sock.r * 0.8)} ${f(sock.r * 0.8)} 0 0 1 ${f(sock.x)} ${f(sock.y - sock.r * 0.8 + 0.02)}" fill="none" stroke="#fff" stroke-width=".045" stroke-linecap="round" opacity=".25"/>`;
+    s += `<circle cx="${f(sock.x)}" cy="${f(sock.y + 0.03)}" r="${f(sock.r + 0.06)}" fill="${p.socketShadow}"/>`;
+    s += `<circle cx="${f(sock.x)}" cy="${f(sock.y)}" r="${f(sock.r)}" fill="${p.socketBg}" stroke="${p.socketStroke}" stroke-width=".045"/>`;
+    s += `<circle cx="${f(sock.x)}" cy="${f(sock.y)}" r="${f(sock.r - 0.07)}" fill="none" stroke="${p.socketInner}" stroke-width=".04"/>`;
+    s += `<path d="M${f(sock.x - sock.r * 0.62)} ${f(sock.y + 0.12 * sock.r)} A${f(sock.r * 0.8)} ${f(sock.r * 0.8)} 0 0 1 ${f(sock.x)} ${f(sock.y - sock.r * 0.8 + 0.02)}" fill="none" stroke="${p.socketArc}" stroke-width=".045" stroke-linecap="round"/>`;
   }
   s += '</g>';
   return s;
 }
 
-function centerMarkup() {
+function centerMarkup(p) {
   let s = '<g class="center">';
   for (const color of COLORS) {
     const w = WEDGES[color];
@@ -304,16 +412,16 @@ function centerMarkup() {
     s += `<path d="${w.poly}" fill="url(#wedge-${color})"/>`;
     s += `<path d="${w.sheen}" fill="#fff" opacity=".2"/>`;
     s += `<path class="wedge-glow" d="${w.poly}" fill="#fff"/>`;
-    s += `<path d="${w.edge}" fill="none" stroke="rgba(255,228,165,.6)" stroke-width=".04" stroke-linejoin="round"/>`;
+    s += `<path d="${w.edge}" fill="none" stroke="${p.wedgeEdge}" stroke-width=".04" stroke-linejoin="round"/>`;
     s += '</g>';
   }
-  s += '<circle cx="7.5" cy="7.5" r="1.5" fill="none" stroke="rgba(0,0,0,.28)" stroke-width=".5"/>';
+  s += `<circle cx="7.5" cy="7.5" r="1.5" fill="none" stroke="${p.centerRing}" stroke-width=".5"/>`;
   // central crest
   s += '<g class="crest">';
-  s += '<circle cx="7.5" cy="7.56" r=".92" fill="#000" opacity=".5" filter="url(#fSoft)"/>';
+  s += `<circle cx="7.5" cy="7.56" r=".92" fill="${p.crestShadow}" filter="url(#fSoft)"/>`;
   s += '<circle cx="7.5" cy="7.5" r=".84" fill="url(#gold)"/>';
   s += '<circle cx="7.5" cy="7.5" r=".74" fill="url(#medal)"/>';
-  s += '<circle cx="7.5" cy="7.5" r=".74" fill="none" stroke="rgba(255,232,175,.4)" stroke-width=".03"/>';
+  s += `<circle cx="7.5" cy="7.5" r=".74" fill="none" stroke="${p.crestRing}" stroke-width=".03"/>`;
   s += '<g transform="translate(7.5 7.56)">';
   s += '<path d="M-.44 .2 L-.5 -.2 L-.21 -.02 L0 -.37 L.21 -.02 L.5 -.2 L.44 .2 Z" fill="url(#gold)" stroke="#553306" stroke-width=".032" stroke-linejoin="round"/>';
   s += '<rect x="-.44" y=".15" width=".88" height=".17" rx=".06" fill="url(#gold)" stroke="#553306" stroke-width=".032"/>';
@@ -329,18 +437,19 @@ function centerMarkup() {
 }
 
 /** Complete static board markup (defs + felt + yards + path + center). */
-export function buildBoardMarkup() {
-  let s = `<defs>${boardDefs()}</defs>`;
+export function buildBoardMarkup(theme = 'dark') {
+  const p = paletteFor(theme);
+  let s = `<defs>${boardDefs(p)}</defs>`;
   s += '<rect x="0" y="0" width="15" height="15" fill="url(#bgFelt)"/>';
   s += '<rect x="0" y="0" width="15" height="15" fill="url(#feltPattern)"/>';
   s += '<path d="M6 0 H9 V6 H15 V9 H9 V15 H6 V9 H0 V6 H6 Z" fill="url(#crossBase)"/>';
-  s += '<path d="M6.07 0.07 H8.93 V6.07 H14.93 V8.93 H8.93 V14.93 H6.07 V8.93 H0.07 V6.07 H6.07 Z" fill="none" stroke="rgba(240,205,130,.32)" stroke-width=".035"/>';
-  for (const color of COLORS) s += yardMarkup(color);
-  for (let i = 0; i < RING.length; i += 1) s += ringCellMarkup(i);
-  for (const color of COLORS) s += homeColumnMarkup(color);
-  s += centerMarkup();
+  s += `<path d="M6.07 0.07 H8.93 V6.07 H14.93 V8.93 H8.93 V14.93 H6.07 V8.93 H0.07 V6.07 H6.07 Z" fill="none" stroke="${p.crossEdge}" stroke-width=".035"/>`;
+  for (const color of COLORS) s += yardMarkup(color, p);
+  for (let i = 0; i < RING.length; i += 1) s += ringCellMarkup(i, p);
+  for (const color of COLORS) s += homeColumnMarkup(color, p);
+  s += centerMarkup(p);
   s += '<rect x="0" y="0" width="15" height="15" fill="url(#feltVig)" pointer-events="none"/>';
-  s += '<rect x="0.04" y="0.04" width="14.92" height="14.92" rx=".34" fill="none" stroke="rgba(255,228,165,.22)" stroke-width=".06" pointer-events="none"/>';
+  s += `<rect x="0.04" y="0.04" width="14.92" height="14.92" rx=".34" fill="none" stroke="${p.outerBorder}" stroke-width=".06" pointer-events="none"/>`;
   return s;
 }
 
@@ -381,11 +490,11 @@ export const TOKEN_BASE_SCALE = 0.78;
 // stacks keep every pawn separately legible on small boards while the whole
 // group still sits inside its cell (offsets are in board units, ±0.44 = cell edge).
 const STACK_OFFSETS = {
-  2: [[-0.18, -0.13], [0.18, 0.13]],
-  3: [[-0.19, -0.14], [0.19, -0.14], [0, 0.17]],
-  4: [[-0.18, -0.16], [0.18, -0.16], [-0.18, 0.16], [0.18, 0.16]],
+  2: [[-0.24, -0.14], [0.24, 0.14]],
+  3: [[-0.25, -0.16], [0.25, -0.16], [0, 0.2]],
+  4: [[-0.24, -0.18], [0.24, -0.18], [-0.24, 0.18], [0.24, 0.18]],
 };
-const STACK_SCALE = { 1: 1, 2: 0.86, 3: 0.75, 4: 0.66 };
+const STACK_SCALE = { 1: 1, 2: 0.84, 3: 0.72, 4: 0.62 };
 
 /** Compute where every token should be drawn for a given engine state. */
 export function computeTokenPoints(state) {
@@ -449,16 +558,14 @@ export function hopPathFor(color, move) {
 /* Renderer                                                            */
 /* ------------------------------------------------------------------ */
 
-export function createBoardRenderer(svgEl) {
-  svgEl.innerHTML = `${buildBoardMarkup()}<g id="fxLayer" pointer-events="none"></g><g id="tokenLayer"></g>`;
+export function createBoardRenderer(svgEl, initialTheme = 'dark') {
+  svgEl.innerHTML = '<g id="boardArt"></g><g id="fxLayer" pointer-events="none"></g><g id="tokenLayer"></g>';
+  const boardArt = svgEl.querySelector('#boardArt');
   const fxLayer = svgEl.querySelector('#fxLayer');
   const tokenLayer = svgEl.querySelector('#tokenLayer');
-  const wedges = {};
-  for (const color of COLORS) wedges[color] = svgEl.querySelector(`.wedge[data-wedge="${color}"]`);
-  const nameEls = {};
-  svgEl.querySelectorAll('.yard-name').forEach((el) => { nameEls[el.dataset.yardName] = el; });
-  const yardEls = {};
-  svgEl.querySelectorAll('.yard[data-yard]').forEach((el) => { yardEls[el.dataset.yard] = el; });
+  let wedges = {};
+  let nameEls = {};
+  let yardEls = {};
 
   const tokens = {};
   const points = {};
@@ -471,7 +578,7 @@ export function createBoardRenderer(svgEl) {
       g.setAttribute('data-color', color);
       g.setAttribute('data-index', String(i));
       g.style.setProperty('--d', (ci * 0.55 + i * 0.9 + 0.4).toFixed(2));
-      g.innerHTML = `<circle class="token-hit" cx="0" cy="0" r="0.52" fill="transparent"/>`
+      g.innerHTML = `<circle class="token-hit" cx="0" cy="0" r="0.56" fill="transparent"/>`
         + `<g class="token-fx"><g class="pawn-art">${pawnMarkup(color)}</g></g>`;
       tokenLayer.appendChild(g);
       tokens[color].push(g);
@@ -480,6 +587,32 @@ export function createBoardRenderer(svgEl) {
   });
 
   let flashTimer = 0;
+  let boardTheme = initialTheme === 'light' ? 'light' : 'dark';
+  let activeHomeColor = null;
+  let winnerColor = null;
+  let currentArts = null;
+  let lastState = null;
+
+  function bindBoardRefs() {
+    wedges = {};
+    for (const color of COLORS) wedges[color] = svgEl.querySelector(`.wedge[data-wedge="${color}"]`);
+    nameEls = {};
+    svgEl.querySelectorAll('.yard-name').forEach((el) => { nameEls[el.dataset.yardName] = el; });
+    yardEls = {};
+    svgEl.querySelectorAll('.yard[data-yard]').forEach((el) => { yardEls[el.dataset.yard] = el; });
+  }
+
+  /** Repaint the static board art for a theme without disturbing tokens/fx. */
+  function setTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    boardTheme = next;
+    boardArt.innerHTML = buildBoardMarkup(next);
+    bindBoardRefs();
+    setWinner(winnerColor);
+    setActiveHome(activeHomeColor);
+    if (currentArts) setCharacters(currentArts);
+    if (lastState) layout(lastState);
+  }
 
   function place(color, index, point) {
     const p = { x: point.x, y: point.y, scale: point.scale };
@@ -489,6 +622,7 @@ export function createBoardRenderer(svgEl) {
 
   /** Snap every token to its engine position (also updates names + inactive seats). */
   function layout(state) {
+    lastState = state;
     const rendered = computeTokenPoints(state);
     for (const player of state.players) {
       const ghost = nameEls[player.color];
@@ -635,11 +769,15 @@ export function createBoardRenderer(svgEl) {
   }
 
   function setWinner(color) {
-    for (const c of COLORS) wedges[c].classList.toggle('won', c === color);
+    winnerColor = color || null;
+    for (const c of COLORS) {
+      if (wedges[c]) wedges[c].classList.toggle('won', c === color);
+    }
   }
 
   /** Highlight the yard (home) of the player whose turn it is. */
   function setActiveHome(color) {
+    activeHomeColor = color || null;
     for (const c of COLORS) {
       const el = yardEls[c];
       if (el) el.classList.toggle('is-active', c === color);
@@ -648,6 +786,7 @@ export function createBoardRenderer(svgEl) {
 
   /** Swap the champion portrait painted in each yard medallion. */
   function setCharacters(artByColor) {
+    currentArts = artByColor || null;
     for (const color of COLORS) {
       const art = artByColor && artByColor[color] ? artByColor[color] : color;
       const group = svgEl.querySelector(`.yard-portrait[data-portrait="${color}"]`);
@@ -668,6 +807,8 @@ export function createBoardRenderer(svgEl) {
     flashTimer = setTimeout(() => w.classList.remove('flash'), ms + 60);
   }
 
+  setTheme(initialTheme);
+
   return {
     svg: svgEl,
     tokens,
@@ -685,5 +826,7 @@ export function createBoardRenderer(svgEl) {
     flashWedge,
     setActiveHome,
     setCharacters,
+    setTheme,
+    get theme() { return boardTheme; },
   };
 }

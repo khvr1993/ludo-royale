@@ -6,12 +6,25 @@
   <title>Ludo Royale — a rich, offline Ludo board game</title>
   <meta name="description" content="Ludo Royale is a rich, fast, offline-ready Ludo board game for two to four players. Choose from 23 collectible champions across DC, Marvel, X-Men, Naruto, Dragon Ball and Ben 10, and race four pawns home.">
   <meta name="theme-color" content="#0a0d1a">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ludo Royale">
   <meta name="application-name" content="Ludo Royale">
+
+  <script>
+    // Apply the saved (or system) theme before first paint to avoid a flash.
+    (function () {
+      var theme = 'dark';
+      try {
+        var saved = localStorage.getItem('ludo-royale:theme');
+        if (saved === 'light' || saved === 'dark') theme = saved;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+      } catch (e) { /* storage unavailable */ }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
 
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
@@ -40,6 +53,10 @@
         <span class="brand-name">Ludo <em>Royale</em></span>
       </div>
       <nav class="topbar-actions" aria-label="Game options">
+        <button id="btnTheme" class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light mode" title="Light mode">
+          <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
+        </button>
         <button id="btnSpeed" class="chip" type="button" title="Toggle game speed (Normal / Fast)" aria-label="Game speed: Normal. Click to toggle Fast mode.">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>
           <span id="speedLabel">Normal</span>
@@ -68,18 +85,10 @@
           <svg id="board" class="board" viewBox="0 0 15 15" role="img" aria-label="Ludo Royale board"></svg>
           <div class="board-rivets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="board-sheen" aria-hidden="true"></div>
+          <div id="boardFx" class="board-fx" aria-hidden="true"></div>
         </div>
         <div id="boardDice" class="board-dice" aria-label="Player dice"></div>
       </section>
-
-      <aside id="side" class="side" data-color="red" aria-label="Turn and controls">
-        <div class="turn-panel glass">
-          <div class="turn-head">
-            <span class="eyebrow" id="turnEyebrow">Turn</span>
-            <h2 class="turn-name" id="turnName">Ludo Royale</h2>
-          </div>
-        </div>
-      </aside>
     </main>
   </div>
 
@@ -93,6 +102,10 @@
           <h1 class="setup-title">Ludo <em>Royale</em></h1>
           <p class="setup-tag">Choose your champions. Roll sixes, capture rivals and bring all four pawns home.</p>
         </div>
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light mode" title="Light mode">
+          <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+          <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
+        </button>
       </header>
 
       <div id="resumeCard" class="resume-card glass" hidden></div>

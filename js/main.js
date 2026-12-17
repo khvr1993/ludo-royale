@@ -25,10 +25,12 @@ const KEYS = Object.freeze({
   seats: 'ludo-royale:seats',
   save: 'ludo-royale:save',
   speed: 'ludo-royale:speed',
+  theme: 'ludo-royale:theme',
 });
 
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, Math.max(0, ms)); });
 const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const rand = (min, max) => min + Math.random() * (max - min);
 
 function escapeHtml(value) {
@@ -55,11 +57,11 @@ function storageRemove(key) {
 const els = {
   app: $('#app'),
   hud: $('#hud'),
-  side: $('#side'),
   board: $('#board'),
-  turnEyebrow: $('#turnEyebrow'),
-  turnName: $('#turnName'),
+  boardFx: $('#boardFx'),
+  boardFrame: $('.board-frame'),
   boardDice: $('#boardDice'),
+  themeColorMeta: $('meta[name="theme-color"]'),
   setup: $('#setup'),
   seatList: $('#seatList'),
   resumeCard: $('#resumeCard'),
@@ -81,6 +83,7 @@ const els = {
   confetti: $('#confetti'),
   toast: $('#toast'),
   srLive: $('#srLive'),
+  themeBtns: $$('[data-theme-toggle]'),
   btnSpeed: $('#btnSpeed'),
   speedLabel: $('#speedLabel'),
   btnSound: $('#btnSound'),
@@ -345,8 +348,10 @@ function updateHud() {
     const btn = els.boardDice.querySelector(`.board-die[data-roll="${color}"]`);
     if (!btn) continue;
     const player = state ? state.players.find((p) => p.color === color) : null;
-    btn.hidden = !(player && player.active);
-    btn.classList.toggle('is-turn', Boolean(player && player.active && color === activeColor));
+    const isTurn = Boolean(player && player.active && color === activeColor);
+    // Only the player whose turn it is shows a die.
+    btn.hidden = !isTurn;
+    btn.classList.toggle('is-turn', isTurn);
   }
 }
 
@@ -382,18 +387,44 @@ function updateUi() {
   const over = state.phase === 'over';
   const player = app.game.current;
   const color = player ? player.color : 'red';
-  const meta = PLAYER_META[color];
 
-  // Highlight the active player's home (yard) on the board, not their name.
+  // Highlight the active player's card and yard (home) on the board.
   renderer.setActiveHome(over ? null : color);
 
-  els.side.dataset.color = color;
-  els.turnName.textContent = player ? player.name : '—';
-  els.turnEyebrow.textContent = over
-    ? 'Game over'
-    : `${meta.label} · ${player.type === 'human' ? 'Human turn' : 'Computer turn'}`;
-
   updateRollButton();
+}
+
+/* ------------------------------------------------------------------ */
+/* Capture popup                                                       */
+/* ------------------------------------------------------------------ */
+
+function showKillPopup(x, y, color, victimColors) {
+  if (!els.boardFx) return;
+  const victimLabel = Array.from(new Set(victimColors))
+    .map((c) => (PLAYER_META[c] ? PLAYER_META[c].label : c))
+    .join(' & ');
+  const pop = document.createElement('div');
+  pop.className = 'kill-pop';
+  const pm = PLAYER_META[color] || PLAYER_META.red;
+  pop.style.setProperty('--c', pm.main);
+  pop.style.setProperty('--cp', pm.pale);
+  pop.style.setProperty('--cg', pm.glow);
+  pop.style.left = `${(x / 15) * 100}%`;
+  pop.style.top = `${(y / 15) * 100}%`;
+  pop.innerHTML = `<span class="kill-pop-ring" aria-hidden="true"></span>
+    <span class="kill-pop-card">
+      <span class="kill-pop-text">Captured!</span>
+      <span class="kill-pop-sub">${escapeHtml(victimLabel)} knocked out</span>
+    </span>`;
+  els.boardFx.appendChild(pop);
+  const ttl = Math.max(650, 1150 * app.speed);
+  setTimeout(() => pop.remove(), ttl + 150);
+  if (els.boardFrame) {
+    els.boardFrame.classList.remove('is-hit');
+    void els.boardFrame.offsetWidth;
+    els.boardFrame.classList.add('is-hit');
+    setTimeout(() => els.boardFrame.classList.remove('is-hit'), 440);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -756,13 +787,15 @@ async function doMove(tokenIndex) {
     if (i < path.length - 1) await wait(stagger);
   }
 
-  // 2) Captures: burst + zoom-out, then pop the victims back into their yards.
+  // 2) Captures: burst + popup + zoom-out, then pop the victims back into their yards.
   if (result.captured.length) {
     audio.capture();
+    const landing = renderer.pointOf(color, tokenIndex);
+    showKillPopup(landing.x, landing.y, color, result.captured.map((cap) => cap.color));
     const fxs = result.captured.map((cap, k) => {
       const pt = renderer.pointOf(cap.color, cap.tokenIndex);
-      renderer.burst(pt.x, pt.y - 0.04, cap.color, 9, 0.85);
-      renderer.burst(pt.x, pt.y - 0.04, color, 5 + k, 0.6);
+      renderer.burst(pt.x, pt.y - 0.04, cap.color, 12, 0.95);
+      renderer.burst(pt.x, pt.y - 0.04, color, 6 + k, 0.7);
       return renderer.captureFx(cap.color, cap.tokenIndex, captureMs);
     });
     await Promise.all(fxs);
@@ -907,6 +940,36 @@ function toggleSound() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Theme                                                               */
+/* ------------------------------------------------------------------ */
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+function applyThemeUi() {
+  const light = currentTheme() === 'light';
+  const label = light ? 'Switch to dark mode' : 'Switch to light mode';
+  for (const btn of els.themeBtns) {
+    btn.setAttribute('aria-label', label);
+    btn.title = light ? 'Dark mode' : 'Light mode';
+  }
+  if (els.themeColorMeta) els.themeColorMeta.setAttribute('content', light ? '#f4ead6' : '#0a0d1a');
+}
+
+function setTheme(theme, { persist = true } = {}) {
+  const next = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  if (persist) storageSet(KEYS.theme, next);
+  if (renderer) renderer.setTheme(next);
+  applyThemeUi();
+}
+
+function toggleTheme() {
+  setTheme(currentTheme() === 'light' ? 'dark' : 'light');
+}
+
+/* ------------------------------------------------------------------ */
 /* Input wiring                                                        */
 /* ------------------------------------------------------------------ */
 
@@ -1027,6 +1090,21 @@ function bindEvents() {
   els.btnNew.addEventListener('click', () => { audio.unlock(); audio.click(); openSetup(); });
   els.btnSpeed.addEventListener('click', () => { audio.unlock(); toggleSpeed(); });
   els.btnSound.addEventListener('click', () => toggleSound());
+  for (const btn of els.themeBtns) {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.click();
+      toggleTheme();
+    });
+  }
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: light)');
+    const onSchemeChange = (e) => {
+      // Follow system changes only while the user has not chosen a theme.
+      if (!storageGet(KEYS.theme)) setTheme(e.matches ? 'light' : 'dark', { persist: false });
+    };
+    if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onSchemeChange);
+  }
 
   els.btnAgain.addEventListener('click', () => { audio.unlock(); audio.click(); rematch(); });
   els.btnSetupAgain.addEventListener('click', () => { audio.unlock(); audio.click(); openSetup(); });
@@ -1120,9 +1198,11 @@ function init() {
   app.speed = loadSpeed();
   app.seats = loadSeats();
 
-  renderer = createBoardRenderer(els.board);
+  const theme = currentTheme();
+  renderer = createBoardRenderer(els.board, theme);
   buildHud();
   renderer.layout(initialBoardState());
+  applyThemeUi();
 
   // Render every global portrait once so the HUD / setup art is cached early.
   renderSetup();
