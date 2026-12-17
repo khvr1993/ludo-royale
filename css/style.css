@@ -150,7 +150,7 @@ body {
   min-height: 100%;
   min-height: 100dvh;
   overflow-x: hidden;
-  background: var(--body-bg) fixed;
+  background: var(--body-bg);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: 15px;
@@ -361,7 +361,6 @@ html[data-theme="light"] .theme-btn .ic-moon { display: block; }
   background: var(--card-bg);
   border: 1px solid var(--soft-border);
   box-shadow: var(--card-shadow);
-  -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25);
   transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
 }
 .pcard::before {
@@ -429,7 +428,7 @@ html[data-theme="light"] .theme-btn .ic-moon { display: block; }
   width: min(92vmin, 720px); max-width: 100%;
 }
 .board-frame {
-  position: relative;
+  position: relative; isolation: isolate;
   padding: clamp(9px, 1.9vmin, 18px);
   border-radius: clamp(20px, 4.4vmin, 34px);
   background: var(--board-noise), var(--board-frame-bg);
@@ -476,7 +475,6 @@ html[data-theme="light"] .theme-btn .ic-moon { display: block; }
   position: absolute; inset: clamp(7px, 1.5vmin, 13px); z-index: 4; pointer-events: none;
   border-radius: clamp(11px, 2.9vmin, 23px);
   background: var(--board-sheen);
-  mix-blend-mode: screen;
 }
 
 /* Tokens: only pawns that can actually move accept pointer events, so a
@@ -530,7 +528,7 @@ html[data-theme="light"] .yard.is-active .yard-glow {
 }
 
 /* Centre wedges + crest */
-.wedge-glow { opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.wedge-glow { opacity: 0; pointer-events: none; }
 .wedge.flash .wedge-glow { animation: wedgeFlash calc(0.46s * var(--speed)) ease-out 1; }
 @keyframes wedgeFlash { 0% { opacity: 0; } 30% { opacity: 0.8; } 100% { opacity: 0; } }
 .wedge.won .wedge-glow { animation: wedgePulse calc(1.5s * var(--speed)) ease-in-out infinite alternate; }
