@@ -129,6 +129,31 @@ export const PLAYER_META = Object.freeze({
   }),
 });
 
+/**
+ * Selectable champions. `art` is the portrait key in render.js; the original
+ * four match the four seat colours, and the four Marvel champions are extra
+ * choices available on the setup screen.
+ */
+export const CHAMPIONS = Object.freeze([
+  Object.freeze({ id: 'ember', name: 'Ember Knight', art: 'red' }),
+  Object.freeze({ id: 'jade', name: 'Jade Ranger', art: 'green' }),
+  Object.freeze({ id: 'solar', name: 'Solar Djinn', art: 'yellow' }),
+  Object.freeze({ id: 'frost', name: 'Frost Queen', art: 'blue' }),
+  Object.freeze({ id: 'ironman', name: 'Iron Man', art: 'iron' }),
+  Object.freeze({ id: 'spiderman', name: 'Spider-Man', art: 'spider' }),
+  Object.freeze({ id: 'thor', name: 'Thor', art: 'thunder' }),
+  Object.freeze({ id: 'hulk', name: 'Hulk', art: 'hulk' }),
+]);
+
+export const CHAMPION_BY_ID = Object.freeze(
+  Object.fromEntries(CHAMPIONS.map((champ) => [champ.id, champ])),
+);
+
+/** Default champion for each seat colour (the original four). */
+export const DEFAULT_CHAMPIONS = Object.freeze({
+  red: 'ember', green: 'jade', yellow: 'solar', blue: 'frost',
+});
+
 export const DEFAULT_NAMES = Object.freeze(
   Object.fromEntries(COLORS.map((color) => [color, PLAYER_META[color].character])),
 );

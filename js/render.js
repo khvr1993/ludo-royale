@@ -24,10 +24,6 @@ import {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const f = (n) => String(Math.round(n * 1000) / 1000);
-const reducedMotion = () =>
-  typeof window !== 'undefined'
-  && typeof window.matchMedia === 'function'
-  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ */
 /* Small shape helpers                                                 */
@@ -112,6 +108,28 @@ const CHARACTER_DEFS = {
     <radialGradient id="${p}-gem" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0e0"/><stop offset=".3" stop-color="#ff8a4a"/><stop offset=".7" stop-color="#e2342a"/><stop offset="1" stop-color="#7c0f12"/></radialGradient>
     <linearGradient id="${p}-plume" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ffd36a"/><stop offset="1" stop-color="#fffbe8"/></linearGradient>
     <radialGradient id="${p}-iris" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff0a8"/><stop offset=".55" stop-color="#e9a12a"/><stop offset="1" stop-color="#6a3a06"/></radialGradient>`,
+  /* --- Marvel champions ------------------------------------------- */
+  iron: (p) => `
+    <radialGradient id="${p}-bg" cx=".5" cy=".32" r=".85"><stop offset="0" stop-color="#ffb27a"/><stop offset=".4" stop-color="#c22c2c"/><stop offset=".8" stop-color="#4c0c12"/><stop offset="1" stop-color="#180406"/></radialGradient>
+    <linearGradient id="${p}-metal" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#ff8b6e"/><stop offset=".32" stop-color="#d9343a"/><stop offset=".7" stop-color="#8f141d"/><stop offset="1" stop-color="#43070d"/></linearGradient>
+    <linearGradient id="${p}-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".35" stop-color="#f6cc62"/><stop offset=".75" stop-color="#c08a26"/><stop offset="1" stop-color="#7a4a0e"/></linearGradient>
+    <radialGradient id="${p}-eye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bdefff"/><stop offset="1" stop-color="#3aa8e6"/></radialGradient>`,
+  spider: (p) => `
+    <radialGradient id="${p}-bg" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#7fb4ff"/><stop offset=".42" stop-color="#2a4fb8"/><stop offset=".8" stop-color="#101c4a"/><stop offset="1" stop-color="#050818"/></radialGradient>
+    <radialGradient id="${p}-mask" cx=".42" cy=".28" r=".9"><stop offset="0" stop-color="#ff7a6e"/><stop offset=".42" stop-color="#e0232e"/><stop offset=".82" stop-color="#95101c"/><stop offset="1" stop-color="#4c070e"/></radialGradient>
+    <linearGradient id="${p}-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f86e6"/><stop offset=".55" stop-color="#1d3f9c"/><stop offset="1" stop-color="#0b1a4a"/></linearGradient>`,
+  thunder: (p) => `
+    <radialGradient id="${p}-bg" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#bfe1ff"/><stop offset=".4" stop-color="#3a6bc4"/><stop offset=".8" stop-color="#142a5c"/><stop offset="1" stop-color="#060d20"/></radialGradient>
+    <linearGradient id="${p}-cape" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d63a3a"/><stop offset=".5" stop-color="#8a1418"/><stop offset="1" stop-color="#3c0709"/></linearGradient>
+    <linearGradient id="${p}-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#dbe6f5"/><stop offset=".72" stop-color="#93a5c4"/><stop offset="1" stop-color="#4c5c7c"/></linearGradient>
+    <linearGradient id="${p}-hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#e8b84a"/><stop offset="1" stop-color="#a9761c"/></linearGradient>
+    <linearGradient id="${p}-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0c0"/><stop offset=".55" stop-color="#f2bf94"/><stop offset="1" stop-color="#c48a5e"/></linearGradient>
+    <radialGradient id="${p}-iris" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#d6f0ff"/><stop offset=".55" stop-color="#3f8fe0"/><stop offset="1" stop-color="#123a80"/></radialGradient>`,
+  hulk: (p) => `
+    <radialGradient id="${p}-bg" cx=".5" cy=".3" r=".85"><stop offset="0" stop-color="#c8ffb0"/><stop offset=".4" stop-color="#3aa83c"/><stop offset=".8" stop-color="#0e3c18"/><stop offset="1" stop-color="#041408"/></radialGradient>
+    <radialGradient id="${p}-skin" cx=".42" cy=".28" r=".9"><stop offset="0" stop-color="#b6f07a"/><stop offset=".4" stop-color="#4fb540"/><stop offset=".8" stop-color="#1e7328"/><stop offset="1" stop-color="#0d3a14"/></radialGradient>
+    <linearGradient id="${p}-hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a30"/><stop offset="1" stop-color="#060608"/></linearGradient>
+    <linearGradient id="${p}-purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5fd6"/><stop offset=".6" stop-color="#5a2a96"/><stop offset="1" stop-color="#2a1050"/></linearGradient>`,
 };
 
 const CHARACTER_BODY = {
@@ -249,6 +267,103 @@ const CHARACTER_BODY = {
     <circle cx="48.9" cy="27.4" r="1" fill="#fff" opacity=".9"/>
     <path d="M53 8.6 C60 -1.2 75 -.2 79 8 C70.6 5.8 62.4 8 57.4 14.4 Z" fill="url(#${p}-plume)" stroke="#8a5a12" stroke-width=".6"/>
     <path d="M56 11.6 C62 5.6 70 4.6 76 7.6" fill="none" stroke="#fff" stroke-width="1" opacity=".7" stroke-linecap="round"/>`,
+
+  /* --- Marvel: Iron Man ------------------------------------------- */
+  iron: (p) => `
+    <rect width="100" height="100" fill="url(#${p}-bg)"/>
+    <circle cx="30" cy="20" r="26" fill="#fff" opacity=".1"/>
+    <circle cx="14" cy="44" r="2.2" fill="#ffd27a" opacity=".85"/><circle cx="86" cy="30" r="1.8" fill="#fff" opacity=".7"/><circle cx="82" cy="62" r="2.2" fill="#ffb347" opacity=".7"/>
+    <path d="M2 104 C6 84 24 75 38 71 L50 86 L62 71 C76 75 94 84 98 104 Z" fill="url(#${p}-metal)" stroke="#3c0a0d" stroke-width=".8"/>
+    <path d="M20 90 C24 81 32 77 38 75 L44 85 L37 101 Z" fill="url(#${p}-gold)" stroke="#6a4308" stroke-width=".6" opacity=".92"/>
+    <path d="M80 90 C76 81 68 77 62 75 L56 85 L63 101 Z" fill="url(#${p}-gold)" stroke="#6a4308" stroke-width=".6" opacity=".92"/>
+    <ellipse cx="50" cy="91" rx="8.4" ry="7.4" fill="url(#${p}-gold)" stroke="#6a4308" stroke-width=".7"/>
+    <circle cx="50" cy="90" r="4.6" fill="url(#${p}-eye)"/>
+    <circle cx="50" cy="90" r="2.3" fill="#fff"/>
+    <path d="M41 62 L59 62 L60 74 L50 80 L40 74 Z" fill="#6c1016"/>
+    <path d="M27 48 C27 24 37 11 50 11 C63 11 73 24 73 48 L71 72 C65 80 57 83 50 83 C43 83 35 80 29 72 Z" fill="url(#${p}-metal)" stroke="#3c0a0d" stroke-width="1"/>
+    <path d="M31 46 C31 25 39 14 50 14 C61 14 69 25 69 46" fill="none" stroke="#fff" stroke-width="2.4" opacity=".4" stroke-linecap="round"/>
+    <path d="M35 44 C35 30 42 24 50 24 C58 24 65 30 65 44 L64 60 C60 71 54 76 50 76 C46 76 40 71 36 60 Z" fill="url(#${p}-gold)" stroke="#7a4a0e" stroke-width=".8"/>
+    <path d="M37 44 C37 32 43 27 50 27 C57 27 63 32 63 44" fill="none" stroke="#fff8dc" stroke-width="1.8" opacity=".6" stroke-linecap="round"/>
+    <path d="M37.5 45.5 L46 48 L45 52.5 L37.5 50.5 Z" fill="url(#${p}-eye)" stroke="#0e5a8a" stroke-width=".6"/>
+    <path d="M62.5 45.5 L54 48 L55 52.5 L62.5 50.5 Z" fill="url(#${p}-eye)" stroke="#0e5a8a" stroke-width=".6"/>
+    <path d="M37 56 L45 58" fill="none" stroke="#7a4a0e" stroke-width=".9" stroke-linecap="round" opacity=".7"/>
+    <path d="M63 56 L55 58" fill="none" stroke="#7a4a0e" stroke-width=".9" stroke-linecap="round" opacity=".7"/>
+    <path d="M44 64 H56" stroke="#7a4a0e" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M42 66.4 H58" stroke="#fff4c6" stroke-width=".8" stroke-linecap="round" opacity=".5"/>
+    <ellipse cx="30" cy="52" rx="2.6" ry="4.4" fill="url(#${p}-gold)" stroke="#7a4a0e" stroke-width=".6"/>
+    <ellipse cx="70" cy="52" rx="2.6" ry="4.4" fill="url(#${p}-gold)" stroke="#7a4a0e" stroke-width=".6"/>
+    <path d="M42 12 C44 6 50 3.5 55 5.5 C51 7.6 49 10 48 13 Z" fill="url(#${p}-gold)" stroke="#7a4a0e" stroke-width=".5"/>`,
+
+  /* --- Marvel: Spider-Man ----------------------------------------- */
+  spider: (p) => `
+    <rect width="100" height="100" fill="url(#${p}-bg)"/>
+    <circle cx="70" cy="22" r="26" fill="#fff" opacity=".1"/>
+    <circle cx="15" cy="30" r="2" fill="#9fd0ff" opacity=".8"/><circle cx="86" cy="56" r="1.8" fill="#fff" opacity=".7"/>
+    <path d="M2 104 C6 84 24 75 38 71 L50 86 L62 71 C76 75 94 84 98 104 Z" fill="url(#${p}-blue)" stroke="#071230" stroke-width=".8"/>
+    <path d="M30 82 C34 78 40 78 44 84 L50 94 L56 84 C60 78 66 78 70 82 L66 101 L34 101 Z" fill="url(#${p}-mask)" opacity=".95"/>
+    <path d="M46 72 L50 84 L54 72" fill="none" stroke="#0b1a4a" stroke-width="1.2"/>
+    <path d="M30 48 C30 24 39 11 50 11 C61 11 70 24 70 48 C70 66 62 80 50 86 C38 80 30 66 30 48 Z" fill="url(#${p}-mask)" stroke="#4c070e" stroke-width="1"/>
+    <g fill="none" stroke="#3a060c" stroke-width=".7" opacity=".75">
+      <path d="M50 12 V86 M50 40 L31 24 M50 40 L69 24 M50 40 L30 42 M50 40 L70 42 M50 40 L32 62 M50 40 L68 62 M50 40 L40 80 M50 40 L60 80"/>
+      <path d="M36 28 Q50 22 64 28 M33 38 Q50 32 67 38 M33 52 Q50 46 67 52 M35 64 Q50 58 65 64 M40 76 Q50 72 60 76"/>
+    </g>
+    <path d="M33.5 44 C36 33 46 31 48 39 C48.6 49 40 54 33.5 44 Z" fill="#fff" stroke="#0a0a14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M66.5 44 C64 33 54 31 52 39 C51.4 49 60 54 66.5 44 Z" fill="#fff" stroke="#0a0a14" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M36 41 C38 35 44 35 45.5 40" fill="none" stroke="#9fd0ff" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>
+    <path d="M64 41 C62 35 56 35 54.5 40" fill="none" stroke="#9fd0ff" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>`,
+
+  /* --- Marvel: Thor ----------------------------------------------- */
+  thunder: (p) => `
+    <rect width="100" height="100" fill="url(#${p}-bg)"/>
+    <circle cx="28" cy="20" r="26" fill="#fff" opacity=".12"/>
+    <path d="M68 14 L60 28 L68 27 L60 42" fill="none" stroke="#dff2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+    <circle cx="86" cy="44" r="2" fill="#bfe4ff" opacity=".8"/><circle cx="14" cy="52" r="1.8" fill="#fff" opacity=".7"/>
+    <path d="M2 104 C6 84 24 75 38 71 L50 88 L62 71 C76 75 94 84 98 104 Z" fill="url(#${p}-cape)" stroke="#3c0709" stroke-width=".8"/>
+    <g fill="url(#${p}-silver)" stroke="#4c5c7c" stroke-width=".7">
+      <circle cx="39" cy="80" r="7"/><circle cx="50" cy="84" r="7.5"/><circle cx="61" cy="80" r="7"/>
+    </g>
+    <path d="M42 66 L58 66 L59 82 L50 88 L41 82 Z" fill="#d9a878"/>
+    <path d="M28 46 C26 62 28 82 34 96 L42 88 C38 76 37 62 38 48 Z" fill="url(#${p}-hair)" stroke="#a9761c" stroke-width=".6"/>
+    <path d="M72 46 C74 62 72 82 66 96 L58 88 C62 76 63 62 62 48 Z" fill="url(#${p}-hair)" stroke="#a9761c" stroke-width=".6"/>
+    <path d="M33 44 C33 28 40 21 50 21 C60 21 67 28 67 44 C67 58 60 72 50 76 C40 72 33 58 33 44 Z" fill="url(#${p}-face)" stroke="#8a5a30" stroke-width=".6"/>
+    <path d="M38.4 46.8 C41.5 44.4 45.8 44.6 48.4 46.8" fill="none" stroke="#6a4a1c" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M61.6 46.8 C58.5 44.4 54.2 44.6 51.6 46.8" fill="none" stroke="#6a4a1c" stroke-width="1.8" stroke-linecap="round"/>
+    <ellipse cx="43" cy="52.4" rx="4.1" ry="2.8" fill="#fff"/><circle cx="43.4" cy="52.5" r="2.3" fill="url(#${p}-iris)"/><circle cx="43.4" cy="52.5" r="1" fill="#0b1c3c"/><circle cx="42.5" cy="51.6" r=".75" fill="#fff"/>
+    <ellipse cx="57" cy="52.4" rx="4.1" ry="2.8" fill="#fff"/><circle cx="56.6" cy="52.5" r="2.3" fill="url(#${p}-iris)"/><circle cx="56.6" cy="52.5" r="1" fill="#0b1c3c"/><circle cx="55.7" cy="51.6" r=".75" fill="#fff"/>
+    <path d="M38.6 50.9 C40.4 48.8 46 48.8 47.8 50.8" fill="none" stroke="#5a3812" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M61.4 50.9 C59.6 48.8 54 48.8 52.2 50.8" fill="none" stroke="#5a3812" stroke-width="1.3" stroke-linecap="round"/>
+    <path d="M50 56 C51 58 51 59.6 50 61" fill="none" stroke="#a9764a" stroke-width="1" stroke-linecap="round"/>
+    <path d="M45 65 C48 64 52 64 55 65" fill="none" stroke="#7a4a30" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M42 68 C46 70 54 70 58 68" fill="none" stroke="#e8c06a" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <path d="M27 34 C35 24 65 24 73 34 L71.4 39 C63 32 37 32 28.6 39 Z" fill="url(#${p}-silver)" stroke="#4c5c7c" stroke-width=".8"/>
+    <path d="M31 31 C32 19 40 12 50 12 C60 12 68 19 69 31 C62 25 56 23.4 50 23.4 C44 23.4 38 25 31 31 Z" fill="url(#${p}-silver)" stroke="#4c5c7c" stroke-width=".8"/>
+    <path d="M27 30 C18 24 13 15 15 7 C24 11 30 17 33 27 Z" fill="url(#${p}-silver)" stroke="#4c5c7c" stroke-width=".8"/>
+    <path d="M73 30 C82 24 87 15 85 7 C76 11 70 17 67 27 Z" fill="url(#${p}-silver)" stroke="#4c5c7c" stroke-width=".8"/>
+    <path d="M43 14 C45 8 50 5 55 6.4 C51 8.4 49 11 48 15 Z" fill="url(#${p}-hair)" stroke="#a9761c" stroke-width=".5"/>`,
+
+  /* --- Marvel: Hulk ----------------------------------------------- */
+  hulk: (p) => `
+    <rect width="100" height="100" fill="url(#${p}-bg)"/>
+    <circle cx="70" cy="20" r="26" fill="#fff" opacity=".1"/>
+    <circle cx="14" cy="40" r="2.2" fill="#d6ffb0" opacity=".8"/><circle cx="86" cy="56" r="1.8" fill="#fff" opacity=".7"/>
+    <path d="M0 104 C4 82 22 72 38 68 L50 82 L62 68 C78 72 96 82 100 104 Z" fill="url(#${p}-skin)" stroke="#0d3a14" stroke-width=".8"/>
+    <path d="M22 104 C24 92 34 86 42 84 L46 104 Z" fill="url(#${p}-purple)" opacity=".9"/>
+    <path d="M78 104 C76 92 66 86 58 84 L54 104 Z" fill="url(#${p}-purple)" opacity=".9"/>
+    <path d="M38 60 L62 60 L62 76 L50 84 L38 76 Z" fill="#2a7a2c"/>
+    <path d="M28 46 C26 24 36 10 50 10 C64 10 74 24 72 46 C72 66 64 82 50 86 C36 82 28 66 28 46 Z" fill="url(#${p}-skin)" stroke="#0d3a14" stroke-width="1"/>
+    <path d="M33 36 C36 20 46 13 54 14 C46 18 41 24 39 36 Z" fill="#e6ffc8" opacity=".35"/>
+    <path d="M28 30 C30 16 40 8 50 8 C60 8 70 16 72 30 C64 24 58 22 50 22 C42 22 36 24 28 30 Z" fill="url(#${p}-hair)"/>
+    <path d="M30 28 C24 34 24 44 28 52 C26 42 28 34 33 30 Z" fill="url(#${p}-hair)"/>
+    <path d="M70 28 C76 34 76 44 72 52 C74 42 72 34 67 30 Z" fill="url(#${p}-hair)"/>
+    <path d="M36 44 C40 40 46 40 49 44" fill="none" stroke="#144a18" stroke-width="3" stroke-linecap="round"/>
+    <path d="M64 44 C60 40 54 40 51 44" fill="none" stroke="#144a18" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="43" cy="49" rx="4" ry="2.4" fill="#eaffd6"/><circle cx="43.4" cy="49" r="1.8" fill="#1b5a20"/><circle cx="42.7" cy="48.3" r=".6" fill="#fff"/>
+    <ellipse cx="57" cy="49" rx="4" ry="2.4" fill="#eaffd6"/><circle cx="56.6" cy="49" r="1.8" fill="#1b5a20"/><circle cx="55.9" cy="48.3" r=".6" fill="#fff"/>
+    <path d="M50 52 C52 55 52 57 50 59" fill="none" stroke="#1b5a20" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M40 66 C44 62 56 62 60 66 C58 74 42 74 40 66 Z" fill="#143a16"/>
+    <path d="M43 66.4 C46.4 64.8 53.6 64.8 57 66.4 L56 69.6 C52.6 68 47.4 68 44 69.6 Z" fill="#f6ffe8"/>
+    <path d="M45.4 66.4 V69.2 M50 66 V69 M54.6 66.4 V69.2" stroke="#143a16" stroke-width=".6"/>
+    <path d="M32 62 C30 68 32 74 36 78" fill="none" stroke="#0d3a14" stroke-width="1" opacity=".5"/>`,
 };
 
 /**
@@ -392,9 +507,13 @@ function yardMarkup(color) {
   const m = PLAYER_META[color];
   const L = YARD_LAYOUT[color];
   const plate = L.plate;
-  let s = `<g class="yard yard-${color}">`;
-  s += `<rect x="${f(plate.x)}" y="${f(plate.y + 0.05)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="#000" opacity=".6" filter="url(#fSoft)"/>`;
-  s += `<rect x="${f(plate.x)}" y="${f(plate.y)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="url(#plate-${color})"/>`;
+  let s = `<g class="yard yard-${color}" data-yard="${color}">`;
+  // Thick 3D plinth: drop shadow, extruded side wall, then the top plate.
+  s += `<rect x="${f(plate.x + 0.05)}" y="${f(plate.y + 0.26)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="#000" opacity=".62" filter="url(#fSoft)"/>`;
+  s += `<rect x="${f(plate.x)}" y="${f(plate.y + 0.15)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="${m.deep}" stroke="#000" stroke-opacity=".5" stroke-width=".04"/>`;
+  s += `<rect x="${f(plate.x)}" y="${f(plate.y + 0.09)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="${m.dark}"/>`;
+  s += `<rect x="${f(plate.x)}" y="${f(plate.y)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="url(#plate-${color})" stroke="#000" stroke-opacity=".35" stroke-width=".04"/>`;
+  s += `<path d="M${f(plate.x + plate.rx)} ${f(plate.y + 0.07)} H${f(plate.x + plate.w - plate.rx)}" stroke="#fff" stroke-width=".08" stroke-linecap="round" opacity=".35"/>`;
   s += `<rect x="${f(plate.x)}" y="${f(plate.y)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="url(#yardPattern)"/>`;
   s += `<rect x="${f(plate.x)}" y="${f(plate.y)}" width="${f(plate.w)}" height="${f(plate.h)}" rx="${f(plate.rx)}" fill="url(#plateShade)"/>`;
   s += `<path d="M${f(plate.x + 0.6)} ${f(plate.y + 1.5)} C${f(plate.x + 0.95)} ${f(plate.y + 0.8)} ${f(plate.x + 1.9)} ${f(plate.y + 0.55)} ${f(plate.x + 3.2)} ${f(plate.y + 0.52)}" fill="none" stroke="#fff" stroke-width=".09" stroke-linecap="round" opacity=".22"/>`;
@@ -411,7 +530,10 @@ function yardMarkup(color) {
   s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.07" fill="${m.deep}"/>`;
   s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="1.01" fill="#0a0d1a"/>`;
   s += `<circle cx="${f(p.x)}" cy="${f(p.y)}" r=".99" fill="none" stroke="rgba(255,236,185,.6)" stroke-width=".035"/>`;
-  s += characterMarkup(color, 'yard', `x="${f(p.x - 0.92)}" y="${f(p.y - 0.92)}" width="1.84" height="1.84"`);
+  s += `<g class="yard-portrait" data-portrait="${color}" data-art="${color}">${characterMarkup(color, `yard-${color}`, `x="${f(p.x - 0.92)}" y="${f(p.y - 0.92)}" width="1.84" height="1.84"`)}</g>`;
+  // Active-turn home highlight: a pulsing ring around the whole yard plate.
+  s += `<rect class="yard-glow" x="${f(plate.x - 0.14)}" y="${f(plate.y - 0.14)}" width="${f(plate.w + 0.28)}" height="${f(plate.h + 0.28)}" rx="${f(plate.rx + 0.14)}" fill="none" stroke="${m.pale}" stroke-width=".16" filter="url(#fGlow)" pointer-events="none"/>`;
+  s += `<rect class="yard-glow-inner" x="${f(plate.x - 0.02)}" y="${f(plate.y - 0.02)}" width="${f(plate.w + 0.04)}" height="${f(plate.h + 0.04)}" rx="${f(plate.rx + 0.02)}" fill="none" stroke="${m.light}" stroke-width=".07" pointer-events="none"/>`;
   for (const [ox, oy] of [[0.84, -0.84], [-0.84, -0.84], [0.84, 0.84], [-0.84, 0.84]]) {
     s += `<circle cx="${f(p.x + ox)}" cy="${f(p.y + oy)}" r=".095" fill="${m.light}" stroke="#3a2408" stroke-width=".04"/>`;
     s += `<circle cx="${f(p.x + ox - 0.03)}" cy="${f(p.y + oy - 0.03)}" r=".03" fill="#fff" opacity=".85"/>`;
@@ -491,19 +613,24 @@ export function pawnMarkup(color) {
   const m = PLAYER_META[color];
   return `
   <ellipse class="pawn-halo" cx="0" cy="0.02" rx="0.52" ry="0.54" fill="url(#halo-${color})"/>
-  <ellipse cx="0" cy="0.43" rx="0.34" ry="0.1" fill="#000" opacity=".55"/>
-  <path d="M-0.3 0.385 C-0.31 0.24 -0.2 0.18 -0.155 0.05 L0.155 0.05 C0.2 0.18 0.31 0.24 0.3 0.385 C0.235 0.455 -0.235 0.455 -0.3 0.385 Z" fill="url(#pawn-${color})" stroke="${m.dark}" stroke-width="0.025"/>
-  <ellipse cx="0" cy="0.372" rx="0.335" ry="0.1" fill="url(#pawn-${color}-base)"/>
-  <ellipse cx="0" cy="0.352" rx="0.3" ry="0.07" fill="#fff" opacity=".2"/>
-  <path d="M-0.25 0.33 C-0.235 0.23 -0.155 0.16 -0.115 0.055" fill="none" stroke="#fff" stroke-width="0.045" opacity=".35" stroke-linecap="round"/>
-  <circle cx="0" cy="-0.27" r="0.2" fill="url(#pawn-${color})" stroke="${m.dark}" stroke-width="0.025"/>
-  <ellipse cx="-0.07" cy="-0.335" rx="0.06" ry="0.035" fill="#fff" opacity=".78" transform="rotate(-28 -0.07 -0.335)"/>
-  <ellipse cx="0.014" cy="-0.232" rx="0.02" ry="0.014" fill="#fff" opacity=".5"/>
-  <path d="M0.135 -0.1 C0.2 0.03 0.24 0.17 0.26 0.33" fill="none" stroke="${m.light}" stroke-width="0.038" opacity=".65" stroke-linecap="round"/>
-  <ellipse cx="0" cy="-0.078" rx="0.188" ry="0.062" fill="url(#gold)" stroke="#6a4208" stroke-width="0.02"/>
-  <ellipse cx="0" cy="-0.092" rx="0.14" ry="0.034" fill="#fff" opacity=".38"/>
-  <circle cx="-0.095" cy="-0.08" r="0.026" fill="#fff8dc" opacity=".92"/>
-  <circle cx="0.11" cy="-0.068" r="0.018" fill="#fff8dc" opacity=".7"/>`;
+  <ellipse cx="0" cy="0.455" rx="0.37" ry="0.11" fill="#000" opacity=".55"/>
+  <ellipse cx="0" cy="0.435" rx="0.31" ry="0.08" fill="#000" opacity=".35"/>
+  <path d="M-0.335 0.36 C-0.35 0.22 -0.22 0.15 -0.165 0.02 L0.165 0.02 C0.22 0.15 0.35 0.22 0.335 0.36 C0.26 0.46 -0.26 0.46 -0.335 0.36 Z" fill="url(#pawn-${color})" stroke="${m.dark}" stroke-width="0.028"/>
+  <path d="M0.02 0.03 C0.13 0.06 0.26 0.16 0.3 0.32 C0.28 0.42 -0.02 0.44 -0.02 0.44 Z" fill="${m.deep}" opacity=".38"/>
+  <ellipse cx="0" cy="0.365" rx="0.372" ry="0.115" fill="url(#pawn-${color}-base)" stroke="${m.deep}" stroke-width=".02"/>
+  <ellipse cx="0" cy="0.34" rx="0.335" ry="0.085" fill="${m.main}"/>
+  <path d="M-0.3 0.345 A0.33 0.085 0 0 1 0.3 0.345" fill="none" stroke="#fff" stroke-width=".035" opacity=".45" stroke-linecap="round"/>
+  <path d="M-0.27 0.33 C-0.25 0.22 -0.165 0.14 -0.12 0.03" fill="none" stroke="#fff" stroke-width="0.055" opacity=".5" stroke-linecap="round"/>
+  <circle cx="0" cy="-0.27" r="0.215" fill="url(#pawn-${color})" stroke="${m.dark}" stroke-width="0.028"/>
+  <path d="M0.05 -0.44 A0.2 0.2 0 0 1 0.19 -0.3 C0.15 -0.36 0.09 -0.41 0.02 -0.42 Z" fill="${m.deep}" opacity=".4"/>
+  <ellipse cx="-0.075" cy="-0.345" rx="0.07" ry="0.04" fill="#fff" opacity=".88" transform="rotate(-30 -0.075 -0.345)"/>
+  <ellipse cx="0.02" cy="-0.225" rx="0.026" ry="0.018" fill="#fff" opacity=".6"/>
+  <path d="M0.145 -0.1 C0.215 0.02 0.27 0.17 0.285 0.34" fill="none" stroke="${m.deep}" stroke-width="0.045" opacity=".4" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-0.078" rx="0.2" ry="0.068" fill="url(#gold)" stroke="#6a4208" stroke-width="0.022"/>
+  <ellipse cx="0" cy="-0.094" rx="0.15" ry="0.036" fill="#fff" opacity=".45"/>
+  <path d="M-0.18 -0.07 A0.19 0.06 0 0 1 0.02 -0.09" fill="none" stroke="#fff8dc" stroke-width=".015" opacity=".7"/>
+  <circle cx="-0.1" cy="-0.08" r="0.028" fill="#fff8dc" opacity=".95"/>
+  <circle cx="0.115" cy="-0.068" r="0.019" fill="#fff8dc" opacity=".75"/>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -591,6 +718,8 @@ export function createBoardRenderer(svgEl) {
   for (const color of COLORS) wedges[color] = svgEl.querySelector(`.wedge[data-wedge="${color}"]`);
   const nameEls = {};
   svgEl.querySelectorAll('.yard-name').forEach((el) => { nameEls[el.dataset.yardName] = el; });
+  const yardEls = {};
+  svgEl.querySelectorAll('.yard[data-yard]').forEach((el) => { yardEls[el.dataset.yard] = el; });
 
   const tokens = {};
   const points = {};
@@ -655,21 +784,20 @@ export function createBoardRenderer(svgEl) {
     const el = tokens[color][index];
     const fx = el.querySelector('.token-fx');
     const from = points[color][index];
-    if (reducedMotion()) {
-      place(color, index, to);
-      return Promise.resolve();
-    }
     const s = to.scale;
     const dx = (to.x - from.x) / s;
     const dy = (to.y - from.y) / s;
     const dist = Math.hypot(dx, dy);
-    const lift = Math.min(0.55, 0.22 + dist * 0.14);
+    // SVG user units == CSS px inside the SVG, so these offsets are board units.
+    const lift = Math.min(0.72, 0.3 + dist * 0.16);
     place(color, index, to);
+    fx.getAnimations().forEach((a) => a.cancel());
+    fx.style.transform = '';
     const a = fx.animate([
       { transform: `translate(${f(-dx)}px, ${f(-dy)}px) scale(1)` },
-      { transform: `translate(${f(-dx * 0.5)}px, ${f(-dy * 0.5 - lift)}px) scale(1.08)`, offset: 0.42 },
-      { transform: `translate(0px, ${f(-lift * 0.16)}px) scale(1.05)`, offset: 0.8 },
-      { transform: 'translate(0px, 0px) scale(0.92)', offset: 0.9 },
+      { transform: `translate(${f(-dx * 0.5)}px, ${f(-dy * 0.5 - lift)}px) scale(1.1)`, offset: 0.42 },
+      { transform: `translate(0px, ${f(-lift * 0.22)}px) scale(1.06)`, offset: 0.8 },
+      { transform: 'translate(0px, 0px) scale(0.9)', offset: 0.92 },
       { transform: 'translate(0px, 0px) scale(1)' },
     ], { duration: Math.max(40, ms), easing: 'linear', fill: 'none' });
     return a.finished.catch(() => {});
@@ -680,10 +808,6 @@ export function createBoardRenderer(svgEl) {
     const el = tokens[color][index];
     const fx = el.querySelector('.token-fx');
     fx.getAnimations().forEach((a) => a.cancel());
-    if (reducedMotion()) {
-      fx.style.opacity = '0';
-      return Promise.resolve();
-    }
     const a = fx.animate([
       { transform: 'scale(1) rotate(0deg)', opacity: 1 },
       { transform: 'scale(1.3) rotate(-16deg)', opacity: 1, offset: 0.35 },
@@ -706,7 +830,6 @@ export function createBoardRenderer(svgEl) {
     fx.getAnimations().forEach((a) => a.cancel());
     fx.style.opacity = '';
     fx.style.transform = '';
-    if (reducedMotion()) return Promise.resolve();
     const a = fx.animate([
       { transform: 'translateY(-0.4px) scale(0.3)', opacity: 0 },
       { transform: 'translateY(0px) scale(1.18)', opacity: 1, offset: 0.6 },
@@ -717,7 +840,6 @@ export function createBoardRenderer(svgEl) {
 
   /** Spark burst at a board point (board units). */
   function burst(x, y, color, count = 10, spread = 0.95) {
-    if (reducedMotion()) return;
     const m = PLAYER_META[color];
     const g = document.createElementNS(SVG_NS, 'g');
     g.setAttribute('transform', `translate(${f(x)} ${f(y)})`);
@@ -777,6 +899,26 @@ export function createBoardRenderer(svgEl) {
     for (const c of COLORS) wedges[c].classList.toggle('won', c === color);
   }
 
+  /** Highlight the yard (home) of the player whose turn it is. */
+  function setActiveHome(color) {
+    for (const c of COLORS) {
+      const el = yardEls[c];
+      if (el) el.classList.toggle('is-active', c === color);
+    }
+  }
+
+  /** Swap the champion portrait painted in each yard medallion. */
+  function setCharacters(artByColor) {
+    for (const color of COLORS) {
+      const art = artByColor && artByColor[color] ? artByColor[color] : color;
+      const group = svgEl.querySelector(`.yard-portrait[data-portrait="${color}"]`);
+      if (!group || group.dataset.art === art) continue;
+      group.dataset.art = art;
+      const p = YARD_LAYOUT[color].portrait;
+      group.innerHTML = characterMarkup(art, `yard-${color}`, `x="${f(p.x - 0.92)}" y="${f(p.y - 0.92)}" width="1.84" height="1.84"`);
+    }
+  }
+
   function flashWedge(color, ms = 500) {
     const w = wedges[color];
     w.classList.remove('flash');
@@ -802,5 +944,7 @@ export function createBoardRenderer(svgEl) {
     clearMovable,
     setWinner,
     flashWedge,
+    setActiveHome,
+    setCharacters,
   };
 }

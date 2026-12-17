@@ -2,7 +2,10 @@
 // autosave, sound, PWA install prompt. Rules live in engine.js, art in render.js.
 
 import {
+  CHAMPIONS,
+  CHAMPION_BY_ID,
   COLORS,
+  DEFAULT_CHAMPIONS,
   DEFAULT_NAMES,
   HOME_POS,
   PLAYER_META,
@@ -110,23 +113,64 @@ const app = {
   lastFocus: null,
 };
 
+/** Default setup: exactly two active players (one human, one computer). */
 function defaultSeats() {
   return COLORS.map((color, i) => ({
-    type: i === 0 ? 'human' : 'ai',
+    type: i === 0 ? 'human' : i === 1 ? 'ai' : 'off',
     name: DEFAULT_NAMES[color],
+    champion: DEFAULT_CHAMPIONS[color],
   }));
+}
+
+function championIdOf(seat, color) {
+  return seat && CHAMPION_BY_ID[seat.champion] ? seat.champion : DEFAULT_CHAMPIONS[color];
+}
+
+function championOf(color) {
+  const index = COLORS.indexOf(color);
+  const seat = app.seats[index];
+  return CHAMPION_BY_ID[championIdOf(seat, color)];
+}
+
+/** Map of colour -> portrait art key for the current seats. */
+function championArtMap() {
+  const map = {};
+  for (const color of COLORS) map[color] = championOf(color).art;
+  return map;
 }
 
 function loadSeats() {
   try {
     const raw = JSON.parse(storageGet(KEYS.seats) || 'null');
-    if (Array.isArray(raw) && raw.length === COLORS.length) {
+    // Only version 2 saves are read: older saves kept four active seats, and
+    // the setup must always open with two players until the user adds more.
+    if (raw && raw.v === 2 && Array.isArray(raw.seats) && raw.seats.length === COLORS.length) {
       const seats = defaultSeats();
-      raw.forEach((entry, i) => {
+      raw.seats.forEach((entry, i) => {
         if (!entry || typeof entry !== 'object') return;
         if (['human', 'ai', 'off'].includes(entry.type)) seats[i].type = entry.type;
         if (typeof entry.name === 'string' && entry.name.trim()) seats[i].name = entry.name.trim().slice(0, 14);
+        if (CHAMPION_BY_ID[entry.champion]) seats[i].champion = entry.champion;
       });
+      // Repair duplicate champions from older/corrupt saves so every seat has
+      // a unique champion.
+      const used = new Set();
+      for (let i = 0; i < seats.length; i += 1) {
+        const seat = seats[i];
+        let id = championIdOf(seat, COLORS[i]);
+        if (used.has(id)) {
+          const fallback = [DEFAULT_CHAMPIONS[COLORS[i]], ...CHAMPIONS.map((c) => c.id)]
+            .find((candidate) => !used.has(candidate));
+          if (fallback) {
+            if (!seat.name || seat.name === CHAMPION_BY_ID[id].name) {
+              seat.name = CHAMPION_BY_ID[fallback].name;
+            }
+            seat.champion = fallback;
+            id = fallback;
+          }
+        }
+        used.add(id);
+      }
       if (seats.filter((s) => s.type !== 'off').length >= 2) return seats;
     }
   } catch { /* fall through to defaults */ }
@@ -134,7 +178,7 @@ function loadSeats() {
 }
 
 function saveSeats() {
-  storageSet(KEYS.seats, JSON.stringify(app.seats));
+  storageSet(KEYS.seats, JSON.stringify({ v: 2, seats: app.seats }));
 }
 
 function loadSpeed() {
@@ -209,10 +253,11 @@ function renderLog() {
 function buildHud() {
   els.hud.innerHTML = COLORS.map((color) => {
     const meta = PLAYER_META[color];
+    const champ = championOf(color);
     return `<article class="pcard" data-color="${color}" aria-label="${meta.label}">
-      <div class="pcard-avatar">${characterMarkup(color, 'hud')}</div>
+      <div class="pcard-avatar">${characterMarkup(champ.art, `hud-${color}`)}</div>
       <div class="pcard-info">
-        <span class="pcard-name">${meta.character}</span>
+        <span class="pcard-name">${escapeHtml(champ.name)}</span>
         <span class="pcard-role"></span>
         <span class="pips" aria-hidden="true">${'<i class="pip-gem"></i>'.repeat(TOKENS_PER_PLAYER)}</span>
       </div>
@@ -230,7 +275,7 @@ function updateHud() {
     const on = Boolean(player && player.active);
     card.classList.toggle('off', !on);
     card.classList.toggle('active', on && color === activeColor);
-    const name = player ? player.name : PLAYER_META[color].character;
+    const name = player ? player.name : championOf(color).name;
     const home = player ? player.tokens.filter((t) => t === HOME_POS).length : 0;
     const nameEl = card.querySelector('.pcard-name');
     if (nameEl.textContent !== name) nameEl.textContent = name;
@@ -256,15 +301,16 @@ function updateRollButton() {
 function updateUi() {
   updateHud();
   const state = app.game ? app.game.state : null;
-  if (!state) { updateRollButton(); return; }
+  if (!state) { renderer.setActiveHome(null); updateRollButton(); return; }
   const over = state.phase === 'over';
   const player = app.game.current;
   const color = player ? player.color : 'red';
   const meta = PLAYER_META[color];
 
+  // Highlight the active player's home (yard) on the board, not their name.
+  renderer.setActiveHome(over ? null : color);
+
   els.side.dataset.color = color;
-  els.turnName.style.color = meta.light;
-  els.turnName.style.textShadow = `0 0 22px ${meta.glow}`;
   els.turnName.textContent = player ? player.name : '—';
   els.turnEyebrow.textContent = over
     ? 'Game over'
@@ -275,7 +321,7 @@ function updateUi() {
   else if (state.phase === 'roll') {
     hint = player.type === 'human'
       ? 'Roll the die — or press Space'
-      : `${meta.character} is thinking…`;
+      : `${championOf(color).name} is thinking…`;
   } else {
     hint = player.type === 'human'
       ? `Rolled ${state.dice} — choose a glowing pawn`
@@ -312,12 +358,14 @@ function renderSetup() {
   els.seatList.innerHTML = COLORS.map((color, i) => {
     const meta = PLAYER_META[color];
     const seat = app.seats[i];
+    const champ = CHAMPION_BY_ID[championIdOf(seat, color)];
+    const options = CHAMPIONS.map((c) => `<option value="${c.id}"${c.id === champ.id ? ' selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
     return `<article class="seat-card" data-color="${color}" data-seat="${i}" data-type="${seat.type}">
-      <div class="seat-avatar">${characterMarkup(color, 'setup')}</div>
+      <div class="seat-avatar">${characterMarkup(champ.art, `setup-${color}`)}</div>
       <div class="seat-body">
         <div class="seat-top">
           <span class="seat-color"><i></i>${meta.label}</span>
-          <span class="seat-char">${meta.character}</span>
+          <select class="seat-champ" data-seat-champ="${i}" aria-label="${meta.label} champion" title="Choose champion">${options}</select>
         </div>
         <input class="seat-name" type="text" maxlength="14" value="${escapeAttr(seat.name)}" placeholder="${meta.character}"
           data-seat-name="${i}" aria-label="${meta.label} player name" autocomplete="off" autocapitalize="words" spellcheck="false">
@@ -336,9 +384,10 @@ function updateSetupState() {
   const active = app.seats.filter((s) => s.type !== 'off').length;
   const humans = app.seats.filter((s) => s.type === 'human').length;
   els.btnStart.disabled = active < 2;
+  const open = 4 - active;
   els.setupHint.textContent = active < 2
     ? 'Pick at least two seats to start'
-    : `${active} of 4 seats active · ${humans} human`;
+    : `${active} of 4 seats active · ${humans} human${open > 0 ? ` · ${open} seat${open === 1 ? '' : 's'} open` : ''}`;
   els.setupHint.classList.toggle('is-warn', active < 2);
 }
 
@@ -382,6 +431,7 @@ function openSetup() {
   app.busy = false;
   hideToast();
   renderer.clearMovable();
+  renderer.setActiveHome(null);
   els.app.dataset.screen = 'setup';
   renderSetup();
   refreshResumeCard();
@@ -421,6 +471,8 @@ function beginGame(game, { resumed = false } = {}) {
   els.app.dataset.screen = 'game';
   renderer.setWinner(null);
   renderer.clearMovable();
+  renderer.setCharacters(championArtMap());
+  buildHud();
   renderer.layout(game.state);
 
   logEvent(resumed ? 'Saved game restored' : `Game on — ${game.current.name} starts`, game.current.color);
@@ -440,8 +492,12 @@ function beginGame(game, { resumed = false } = {}) {
 
 function rematch() {
   if (!app.game) { openSetup(); return; }
-  const seats = app.game.state.players.map((p) => ({ type: p.type, name: p.name }));
-  app.seats = seats.map((s) => ({ type: s.type, name: s.name }));
+  const seats = app.game.state.players.map((p) => ({
+    type: p.type,
+    name: p.name,
+    champion: championIdOf(app.seats[COLORS.indexOf(p.color)], p.color),
+  }));
+  app.seats = seats;
   saveSeats();
   let game;
   try { game = createGame({ players: seats }); } catch { openSetup(); return; }
@@ -682,8 +738,8 @@ function handleVictory(color) {
   updateUi();
 
   els.victoryCard.dataset.color = color;
-  els.victoryPortrait.innerHTML = characterMarkup(color, 'win');
-  els.victoryRole.textContent = meta.character;
+  els.victoryPortrait.innerHTML = characterMarkup(championOf(color).art, `win-${color}`);
+  els.victoryRole.textContent = championOf(color).name;
   els.victoryName.textContent = player.name;
   els.victorySub.textContent = `${meta.label} claims the crown`;
   els.victoryStats.innerHTML = [
@@ -768,6 +824,34 @@ function bindEvents() {
     const index = Number(input.dataset.seatName);
     app.seats[index].name = input.value.slice(0, 14);
     saveSeats();
+  });
+
+  // Champion picker: swap with another seat when the same champion is chosen.
+  els.seatList.addEventListener('change', (e) => {
+    const select = e.target.closest('[data-seat-champ]');
+    if (!select || !CHAMPION_BY_ID[select.value]) return;
+    const index = Number(select.dataset.seatChamp);
+    const color = COLORS[index];
+    const seat = app.seats[index];
+    if (!seat) return;
+    const prev = CHAMPION_BY_ID[championIdOf(seat, color)];
+    const next = CHAMPION_BY_ID[select.value];
+    if (prev.id === next.id) return;
+    // Swap with any other seat holding the chosen champion (even an inactive
+    // one) so activating that seat later can never duplicate a champion.
+    for (let j = 0; j < app.seats.length; j += 1) {
+      const other = app.seats[j];
+      if (j !== index && championIdOf(other, COLORS[j]) === next.id) {
+        other.champion = prev.id;
+        if (!other.name || other.name === next.name) other.name = prev.name;
+      }
+    }
+    seat.champion = next.id;
+    if (!seat.name || seat.name === prev.name) seat.name = next.name;
+    audio.unlock();
+    audio.click();
+    saveSeats();
+    renderSetup();
   });
 
   els.btnStart.addEventListener('click', () => {

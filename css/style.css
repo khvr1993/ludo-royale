@@ -348,6 +348,17 @@ kbd {
   .token.off:hover .token-fx, .token.dimmed:hover .token-fx { transform: none; }
 }
 
+/* Active player's home (yard) highlight ---------------------------------- */
+.yard-glow, .yard-glow-inner { opacity: 0; }
+.yard.is-active .yard-glow {
+  animation: yardGlow calc(1.4s * var(--speed)) ease-in-out infinite alternate;
+}
+.yard.is-active .yard-glow-inner { opacity: 1; }
+@keyframes yardGlow {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
 /* Centre wedges + crest */
 .wedge-glow { opacity: 0; pointer-events: none; mix-blend-mode: screen; }
 .wedge.flash .wedge-glow { animation: wedgeFlash calc(0.46s * var(--speed)) ease-out 1; }
@@ -454,17 +465,18 @@ kbd {
 .die.is-bursting .die-burst { animation: dieBurst calc(0.36s * var(--speed)) ease-out 1; }
 .die.is-bursting .die-ring { animation: dieRing calc(0.44s * var(--speed)) ease-out 1; }
 @keyframes dieShake {
-  0% { transform: rotate(-4deg) translateY(0) scale(1); }
-  25% { transform: rotate(10deg) translateY(-7%) scale(1.05); }
-  50% { transform: rotate(-12deg) translateY(2%) scale(0.98); }
-  75% { transform: rotate(7deg) translateY(-5%) scale(1.03); }
-  100% { transform: rotate(-4deg) translateY(0) scale(1); }
+  0% { transform: rotate(-4deg) translate3d(0, 0, 0) scale(1); }
+  20% { transform: rotate(24deg) translate3d(6%, -22%, 0) scale(1.1); }
+  40% { transform: rotate(-26deg) translate3d(-7%, -8%, 0) scale(0.94); }
+  60% { transform: rotate(18deg) translate3d(5%, -18%, 0) scale(1.07); }
+  80% { transform: rotate(-16deg) translate3d(-4%, -4%, 0) scale(0.98); }
+  100% { transform: rotate(-4deg) translate3d(0, 0, 0) scale(1); }
 }
 @keyframes dieBounce {
   0% { transform: translateY(0) rotate(-4deg) scale(1); }
-  25% { transform: translateY(-16%) rotate(9deg) scale(1.13); }
-  55% { transform: translateY(3%) rotate(-7deg) scale(0.93); }
-  78% { transform: translateY(-4%) rotate(3deg) scale(1.04); }
+  25% { transform: translateY(-28%) rotate(14deg) scale(1.2); }
+  55% { transform: translateY(6%) rotate(-10deg) scale(0.88); }
+  78% { transform: translateY(-8%) rotate(5deg) scale(1.08); }
   100% { transform: translateY(0) rotate(-4deg) scale(1); }
 }
 @keyframes dieBurst { 0% { opacity: 0; transform: scale(0.45); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
@@ -616,7 +628,15 @@ kbd {
 .seat-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
 .seat-color { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cp); white-space: nowrap; }
 .seat-color i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--cg); }
-.seat-char { font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat-champ {
+  min-width: 0; max-width: 62%; height: 26px; padding: 0 6px; border-radius: 999px; cursor: pointer;
+  background: rgba(0, 0, 0, 0.36); color: var(--cp); border: 1px solid rgba(255, 226, 170, 0.32);
+  font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  text-overflow: ellipsis; transition: border-color 0.2s ease, background 0.2s ease;
+}
+.seat-champ:hover { border-color: rgba(255, 226, 170, 0.7); background: rgba(0, 0, 0, 0.5); }
+.seat-champ:focus { outline: none; border-color: var(--gold-hi); }
+.seat-champ option { background: #101426; color: #f5ecd8; text-transform: none; }
 .seat-name {
   width: 100%; height: 32px; padding: 0 4px 3px; border: 0; border-bottom: 1px solid rgba(242, 198, 109, 0.36); border-radius: 6px 6px 0 0;
   background: rgba(0, 0, 0, 0.22); color: var(--ink); font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
@@ -756,6 +776,7 @@ kbd {
   .seat-card { padding: 9px 11px; gap: 10px; border-radius: 18px; }
   .seat-avatar { width: 48px; height: 48px; }
   .seat-name { height: 30px; font-size: 13px; }
+  .seat-champ { height: 25px; font-size: 9px; }
   .seg-btn { height: 27px; font-size: 9px; letter-spacing: 0.1em; padding: 0 4px; }
   .setup-foot { gap: 8px; }
   .btn-start { flex: 1 1 auto; min-width: 0; }
@@ -841,12 +862,12 @@ kbd {
    -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .bg-aurora, .bg-stars, .pawn-art, .pcard.active::before, .btn-roll.is-ready,
-  .die.is-rolling, .die.is-settling, .die.is-bursting .die-burst, .die.is-bursting .die-ring,
-  .wedge.won .wedge-glow, .victory-portrait, .victory-card, .overlay, .log li:first-child, .token.can-move .pawn-halo {
+  .bg-aurora, .bg-stars, .pcard.active::before, .btn-roll.is-ready,
+  .wedge.won .wedge-glow, .victory-portrait, .victory-card, .overlay, .log li:first-child {
     animation: none !important;
   }
   .confetti { display: none; }
+  /* Gameplay motion (pawn hops, die shake, home glow) stays visible. */
   .token-fx, .btn-roll, .icon-btn, .chip { transition: none; }
   .token.can-move .pawn-halo { opacity: 0.9; }
 }
