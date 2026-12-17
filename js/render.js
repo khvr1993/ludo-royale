@@ -569,6 +569,7 @@ export function createBoardRenderer(svgEl, initialTheme = 'dark') {
   let wedges = {};
   let nameEls = {};
   let yardEls = {};
+  let portraitEls = {};
 
   const tokens = {};
   const points = {};
@@ -603,6 +604,8 @@ export function createBoardRenderer(svgEl, initialTheme = 'dark') {
     svgEl.querySelectorAll('.yard-name').forEach((el) => { nameEls[el.dataset.yardName] = el; });
     yardEls = {};
     svgEl.querySelectorAll('.yard[data-yard]').forEach((el) => { yardEls[el.dataset.yard] = el; });
+    portraitEls = {};
+    svgEl.querySelectorAll('.yard-portrait[data-portrait]').forEach((el) => { portraitEls[el.dataset.portrait] = el; });
   }
 
   /** Repaint the static board art for a theme without disturbing tokens/fx. */
@@ -618,6 +621,8 @@ export function createBoardRenderer(svgEl, initialTheme = 'dark') {
   }
 
   function place(color, index, point) {
+    const current = points[color][index];
+    if (current && current.x === point.x && current.y === point.y && current.scale === point.scale) return;
     const p = { x: point.x, y: point.y, scale: point.scale };
     points[color][index] = p;
     tokens[color][index].setAttribute('transform', `translate(${f(p.x)} ${f(p.y)}) scale(${f(p.scale)})`);
@@ -792,7 +797,7 @@ export function createBoardRenderer(svgEl, initialTheme = 'dark') {
     currentArts = artByColor || null;
     for (const color of COLORS) {
       const art = artByColor && artByColor[color] ? artByColor[color] : color;
-      const group = svgEl.querySelector(`.yard-portrait[data-portrait="${color}"]`);
+      const group = portraitEls[color];
       if (!group || group.dataset.art === art) continue;
       group.dataset.art = art;
       const p = YARD_LAYOUT[color].portrait;

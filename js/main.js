@@ -117,7 +117,11 @@ const app = {
   confettiTimer: 0,
   installPrompt: null,
   lastFocus: null,
+  seatSaveTimer: 0,
 };
+
+/** Cached HUD/board-dice element refs per colour, rebuilt by buildHud(). */
+const hudRefs = {};
 
 /** Default setup: exactly two active players (human vs computer) seated opposite. */
 function defaultSeats() {
@@ -219,8 +223,25 @@ function loadSeats() {
   return defaultSeats();
 }
 
-function saveSeats() {
+function writeSeats() {
   storageSet(KEYS.seats, JSON.stringify({ v: 2, seats: app.seats }));
+}
+
+function saveSeats() {
+  if (app.seatSaveTimer) {
+    clearTimeout(app.seatSaveTimer);
+    app.seatSaveTimer = 0;
+  }
+  writeSeats();
+}
+
+/** Debounced seat save for typing: coalesces keystrokes into one write. */
+function scheduleSaveSeats() {
+  clearTimeout(app.seatSaveTimer);
+  app.seatSaveTimer = setTimeout(() => {
+    app.seatSaveTimer = 0;
+    writeSeats();
+  }, 180);
 }
 
 function loadSpeed() {
@@ -233,7 +254,7 @@ function saveGame() {
     storageSet(KEYS.save, JSON.stringify({
       version: GAME_STATE_VERSION,
       savedAt: Date.now(),
-      state: app.game.snapshot(),
+      state: app.game.state,
     }));
   } catch { /* storage unavailable: the game still plays */ }
 }
@@ -322,6 +343,14 @@ function buildHud() {
   for (const color of COLORS) {
     const host = els.boardDice.querySelector(`.pcard-die[data-die="${color}"]`);
     if (host) dice[color] = createDice(host);
+    const card = els.hud.querySelector(`.pcard[data-color="${color}"]`);
+    hudRefs[color] = {
+      card,
+      nameEl: card ? card.querySelector('.pcard-name') : null,
+      roleEl: card ? card.querySelector('.pcard-role') : null,
+      pipGems: card ? $$('.pip-gem', card) : [],
+      dieBtn: els.boardDice.querySelector(`.board-die[data-roll="${color}"]`),
+    };
   }
 }
 
@@ -329,7 +358,8 @@ function updateHud() {
   const state = app.game ? app.game.state : null;
   const activeColor = state && state.phase !== 'over' ? app.game.current.color : null;
   for (const color of COLORS) {
-    const card = els.hud.querySelector(`.pcard[data-color="${color}"]`);
+    const ref = hudRefs[color];
+    const card = ref ? ref.card : null;
     if (!card) continue;
     const player = state ? state.players.find((p) => p.color === color) : null;
     const on = Boolean(player && player.active);
@@ -337,18 +367,14 @@ function updateHud() {
     card.classList.toggle('active', on && color === activeColor);
     const name = player ? player.name : championOf(color).name;
     const home = player ? player.tokens.filter((t) => t === HOME_POS).length : 0;
-    const nameEl = card.querySelector('.pcard-name');
-    if (nameEl.textContent !== name) nameEl.textContent = name;
+    if (ref.nameEl && ref.nameEl.textContent !== name) ref.nameEl.textContent = name;
     const role = !on ? 'Seat empty' : `${PLAYER_META[color].label} · ${player.type === 'human' ? 'Human' : 'Computer'}`;
-    const roleEl = card.querySelector('.pcard-role');
-    if (roleEl.textContent !== role) roleEl.textContent = role;
-    card.querySelectorAll('.pip-gem').forEach((gem, i) => gem.classList.toggle('on', on && i < home));
-    card.setAttribute('aria-label', `${name}: ${on ? `${home} of ${TOKENS_PER_PLAYER} pawns home` : 'seat empty'}${on && color === activeColor ? ', active turn' : ''}`);
-  }
-  for (const color of COLORS) {
-    const btn = els.boardDice.querySelector(`.board-die[data-roll="${color}"]`);
+    if (ref.roleEl && ref.roleEl.textContent !== role) ref.roleEl.textContent = role;
+    ref.pipGems.forEach((gem, i) => gem.classList.toggle('on', on && i < home));
+    const ariaLabel = `${name}: ${on ? `${home} of ${TOKENS_PER_PLAYER} pawns home` : 'seat empty'}${on && color === activeColor ? ', active turn' : ''}`;
+    if (card.getAttribute('aria-label') !== ariaLabel) card.setAttribute('aria-label', ariaLabel);
+    const btn = ref.dieBtn;
     if (!btn) continue;
-    const player = state ? state.players.find((p) => p.color === color) : null;
     const isTurn = Boolean(player && player.active && color === activeColor);
     // Only the player whose turn it is shows a die.
     btn.hidden = !isTurn;
@@ -370,7 +396,7 @@ function updateRollButton() {
   const state = app.game ? app.game.state : null;
   const activeColor = state && state.phase !== 'over' ? app.game.current.color : null;
   for (const color of COLORS) {
-    const btn = els.boardDice.querySelector(`.board-die[data-roll="${color}"]`);
+    const btn = hudRefs[color] ? hudRefs[color].dieBtn : null;
     if (!btn) continue;
     const player = state ? state.players.find((p) => p.color === color) : null;
     const on = Boolean(player && player.active);
@@ -719,7 +745,6 @@ async function doRoll() {
     if (session !== app.session) return;
     app.busy = false;
     saveGame();
-    updateUi();
     scheduleTurn();
     return;
   }
@@ -733,7 +758,6 @@ async function doRoll() {
     if (session !== app.session) return;
     app.busy = false;
     saveGame();
-    updateUi();
     scheduleTurn();
     return;
   }
@@ -744,7 +768,6 @@ async function doRoll() {
   if (!human) updateHud();
   app.busy = false;
   saveGame();
-  updateUi();
   scheduleTurn();
 }
 
@@ -829,7 +852,6 @@ async function doMove(tokenIndex) {
 
   if (result.won) {
     logEvent(`${name} brought the final pawn home`, color);
-    updateUi();
     handleVictory(color);
     return;
   }
@@ -846,7 +868,6 @@ async function doMove(tokenIndex) {
   }
 
   saveGame();
-  updateUi();
   scheduleTurn();
 }
 
@@ -1115,8 +1136,20 @@ function bindEvents() {
     if (!input) return;
     const index = Number(input.dataset.seatName);
     app.seats[index].name = input.value.slice(0, 14);
-    saveSeats();
+    scheduleSaveSeats();
   });
+
+  // Flush the debounced save when the name input commits (change) or loses
+  // focus, so the final typed value is always persisted.
+  const flushSeatName = (e) => {
+    const input = e.target.closest('[data-seat-name]');
+    if (!input) return;
+    const index = Number(input.dataset.seatName);
+    if (app.seats[index]) app.seats[index].name = input.value.slice(0, 14);
+    saveSeats();
+  };
+  els.seatList.addEventListener('change', flushSeatName);
+  els.seatList.addEventListener('focusout', flushSeatName);
 
   // Champion picker: swap with another seat when the same champion is chosen.
   els.seatList.addEventListener('change', (e) => {
@@ -1283,8 +1316,8 @@ function bindEvents() {
     if (document.hidden) {
       clearTimeout(app.turnTimer);
     } else if (app.game && els.app.dataset.screen === 'game' && !app.busy) {
-      const player = app.game.current;
-      if (player && player.type === 'ai') scheduleTurn();
+      // scheduleTurn() refreshes the UI, then schedules the AI if it is their turn.
+      scheduleTurn();
     }
   });
 }

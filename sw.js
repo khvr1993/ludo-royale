@@ -1,8 +1,9 @@
 // Ludo Royale service worker — full offline play after first visit.
-// Strategy: precache the app shell; same-origin GET is cache-first with a
-// background revalidate; navigations fall back to the cached index.html.
+// Strategy: precache the app shell; same-origin GET is cache-first with no
+// per-request background revalidation; navigations fall back to the cached
+// index.html. Updates arrive via the versioned cache name below.
 
-const CACHE_NAME = 'ludo-royale-v10';
+const CACHE_NAME = 'ludo-royale-v11';
 const INDEX_URL = './index.html';
 
 const PRECACHE = [
@@ -26,25 +27,6 @@ const PRECACHE = [
   './images/champions/jade.jpg',
   './images/champions/solar.jpg',
   './images/champions/frost.jpg',
-  './images/champions/superman.jpg',
-  './images/champions/batman.jpg',
-  './images/champions/wonderwoman.jpg',
-  './images/champions/flash.jpg',
-  './images/champions/aquaman.jpg',
-  './images/champions/ironman.jpg',
-  './images/champions/spiderman.jpg',
-  './images/champions/thor.jpg',
-  './images/champions/hulk.jpg',
-  './images/champions/captain.jpg',
-  './images/champions/wolverine.jpg',
-  './images/champions/cyclops.jpg',
-  './images/champions/storm.jpg',
-  './images/champions/naruto.jpg',
-  './images/champions/sasuke.jpg',
-  './images/champions/kakashi.jpg',
-  './images/champions/goku.jpg',
-  './images/champions/vegeta.jpg',
-  './images/champions/ben10.jpg',
 ];
 
 const OFFLINE_BODY = '<!doctype html><meta charset="utf-8"><title>Ludo Royale</title><p>Offline — reopen Ludo Royale once you are back online.</p>';
@@ -87,53 +69,36 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigations: serve the cached shell instantly and refresh it in the
-  // background; fall back to the network, then to the cached index.
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(INDEX_URL, { ignoreSearch: true });
-      const refresh = async () => {
-        try {
-          const response = await fetch(request);
-          if (response && response.ok && response.type === 'basic') {
-            await cache.put(INDEX_URL, response.clone());
-          }
-          return response;
-        } catch {
-          return null;
-        }
-      };
-      if (cached) {
-        refresh();
-        return cached;
-      }
-      const fresh = await refresh();
-      return fresh || offlineResponse();
-    })());
-    return;
-  }
-
-  // Static assets: cache-first with background revalidate.
+  // Navigations and static assets: cache-first, served directly from cache
+  // on a hit (no background revalidation, no cache rewrite). On a miss, fetch
+  // from the network and cache successful same-origin basic ok responses.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request, { ignoreSearch: true });
-    const revalidate = async () => {
+    if (request.mode === 'navigate') {
+      const cached = await cache.match(request, { ignoreSearch: true })
+        || await cache.match(INDEX_URL, { ignoreSearch: true });
+      if (cached) return cached;
       try {
         const response = await fetch(request);
         if (response && response.ok && response.type === 'basic') {
-          await cache.put(request, response.clone());
+          await cache.put(INDEX_URL, response.clone());
         }
-        return response;
+        return response || offlineResponse();
       } catch {
-        return null;
+        const fallback = await cache.match(INDEX_URL, { ignoreSearch: true });
+        return fallback || offlineResponse();
       }
-    };
-    if (cached) {
-      revalidate();
-      return cached;
     }
-    const fresh = await revalidate();
-    return fresh || offlineResponse();
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok && response.type === 'basic') {
+        await cache.put(request, response.clone());
+      }
+      return response || offlineResponse();
+    } catch {
+      return offlineResponse();
+    }
   })());
 });

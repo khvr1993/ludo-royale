@@ -99,12 +99,15 @@ if (game.state.phase === 'roll') {
 - Ambient aurora, star dust, pawn idle bob, halo pulses and wedge glow animate only `transform`/`opacity`.
 - Dice + move timings are budgeted: die roll ≤ 560 ms (380 ms flicker + 180 ms settle), a six-cell move ≤ 850 ms including capture/home flourishes, and the whole pipeline scales by 0.55 in Fast mode.
 - AI decisions take 250–450 ms (scaled in Fast mode).
+- `backdrop-filter` is used only on `.glass` modal cards; full-screen overlays and setup seat cards skip it (their backgrounds are already near-opaque) to avoid re-blurring the animated aurora every frame.
+- The service worker precache is limited to the app shell plus the four default champion portraits; the other champion portraits are cached on first use, keeping the initial install small.
 - `prefers-reduced-motion` disables ambient loops, hops and confetti.
 
 ## PWA / offline behaviour
 
-- `sw.js` caches `ludo-royale-v1` during `install` (`cache.addAll`, then `skipWaiting()`), clears older caches and claims clients on `activate`.
-- Navigations are answered from the cached `./index.html` first and revalidated in the background; other same-origin GETs are cache-first with background revalidation; non-GET requests are never intercepted.
+- `sw.js` precaches under `ludo-royale-v11` during `install` (`cache.addAll`), clears older caches and claims clients on `activate`. A new worker waits until the user taps the "Update available" button, which posts `SKIP_WAITING` so it takes over and the page reloads fresh.
+- Same-origin GETs (navigations and static assets) are cache-first with no per-request background revalidation and no cache rewrites on hits: a cached response is served directly. On a cache miss the response is fetched from the network, successful same-origin `basic`/`ok` responses are cached and returned, and a navigation with no cached index whose network fetch fails falls back to the cached `./index.html` if present, else an offline page. Non-GET and cross-origin requests are never intercepted.
+- The precache holds the full app shell plus only the four default champion portraits (`ember.jpg`, `jade.jpg`, `solar.jpg`, `frost.jpg`); the other champion portraits are cached on demand at runtime (on first use) by the fetch handler's cache-miss path.
 - Bump `CACHE_NAME` in `sw.js` when shipping changes to force a refresh of the precache.
 
 ### Regenerating icons
